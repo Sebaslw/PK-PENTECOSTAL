@@ -110,6 +110,27 @@ window.I18N_EN = {
   'y siguen ahí cada vez que abra el programa. También puede arrastrarlos a la galería.': 'and stay there every time you open the program. You can also drag them onto the gallery.',
   'Todavía no tiene fondos propios.': 'You have no backgrounds of your own yet.',
   'Quitar de Mis fondos': 'Remove from My backgrounds',
+  'Los videos de fondo van sin sonido. Para un video': 'Background videos play without sound. For a video',
+  'con sonido': 'with sound',
+  '(informe misionero, testimonio…) use la pestaña': '(missionary report, testimony…) use the tab',
+
+  // ---------------- Videos con sonido
+  'Añadir video': 'Add video',
+  'Pausa': 'Pause',
+  'Reproducir': 'Play',
+  'Volver al inicio': 'Back to the start',
+  'Repetir': 'Repeat',
+  'Volumen': 'Volume',
+  'Silenciar / activar el sonido': 'Mute / unmute',
+  'Arrastre para ir a otra parte del video': 'Drag to jump to another part of the video',
+  'Haga clic en un video para proyectarlo': 'Click a video to project it',
+  '. El sonido sale por el computador del proyector; el monitor de aquí lo muestra en silencio. Mejor en': '. The sound comes out of the projector computer; the monitor here shows it muted. Best as',
+  '(como llegan por WhatsApp). También puede arrastrarlos a la lista.': '(the way they arrive on WhatsApp). You can also drag them onto the list.',
+  'Todavía no hay videos.': 'No videos yet.',
+  'o arrastre aquí el archivo (por ejemplo el informe misionero).': 'or drag the file here (for example the missionary report).',
+  'Use videos .mp4, .webm, .mov o .m4v': 'Use .mp4, .webm, .mov or .m4v videos',
+  '✔ Video guardado: haga clic en él para proyectarlo con sonido': '✔ Video saved: click it to project it with sound',
+  '⚠ Este video no se puede reproducir aquí. Conviértalo a MP4 (H.264) e inténtelo de nuevo.': '⚠ This video cannot be played here. Convert it to MP4 (H.264) and try again.',
 
   // ---------------- Estilo
   'Pantalla completa / Proyector': 'Full screen / Projector',

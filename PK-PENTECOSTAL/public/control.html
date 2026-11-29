@@ -50,6 +50,7 @@
     <button data-tab="canciones">🎵 Canciones</button>
     <button data-tab="texto">✏️ Texto / Anuncios</button>
     <button data-tab="fondos">🖼️ Fondos</button>
+    <button data-tab="videos">🎬 Videos</button>
     <button data-tab="estilo">🎨 Estilo</button>
     <button data-tab="obs">📡 OBS</button>
     <button data-tab="idiomas">🌐 Idiomas</button>
@@ -139,7 +140,35 @@
       </div>
       <div id="fondoProg" class="fondo-prog hidden"><div class="barra"><i></i></div><span></span></div>
       <p class="hint">Imágenes (.jpg .png .webp .gif) o videos (.mp4 .webm). Se guardan solos en <b>⭐ Mis fondos</b> y siguen ahí cada vez que abra el programa. También puede arrastrarlos a la galería.</p>
+      <p class="hint">🔇 Los videos de fondo van sin sonido. Para un video <b>con sonido</b> (informe misionero, testimonio…) use la pestaña <b>🎬 Videos</b>.</p>
       <div class="scroll grid-fondos" id="fondosGrid"></div>
+    </div>
+
+    <!-- VIDEOS CON SONIDO: informe misionero, testimonio, anuncio… (suena en el proyector, no en el monitor) -->
+    <div class="pane hidden" data-pane="videos">
+      <div class="vid-player hidden" id="vidPlayer">
+        <div class="vid-cab"><span class="dot live"></span><b id="vidNombre"></b></div>
+        <input type="range" id="vidBarra" class="vid-barra" min="0" max="1000" step="1" value="0" title="Arrastre para ir a otra parte del video">
+        <div class="vid-fila">
+          <button id="vidPlay" class="primary">⏸ Pausa</button>
+          <button id="vidInicio" title="Volver al inicio">⏮</button>
+          <span class="vid-tiempo" id="vidTiempo">0:00 / 0:00</span>
+          <button id="vidQuitar" class="danger">⏹ Quitar</button>
+        </div>
+        <div class="vid-fila">
+          <button id="vidMute" title="Silenciar / activar el sonido">🔊</button>
+          <input type="range" id="vidVol" class="grow" min="0" max="100" step="1" value="100" title="Volumen">
+          <span class="vid-tiempo" id="vidVolTxt">100 %</span>
+          <label class="vid-chk"><input type="checkbox" id="vidBucle"> Repetir</label>
+        </div>
+      </div>
+      <div class="add-fondo">
+        <button id="btnAddVideo" class="primary grow">➕ Añadir video</button>
+        <input type="file" id="videoFile" accept=".mp4,.webm,.mov,.m4v,video/mp4,video/webm,video/quicktime" multiple hidden>
+      </div>
+      <div id="videoProg" class="fondo-prog hidden"><div class="barra"><i></i></div><span></span></div>
+      <p class="hint">Haga clic en un video para proyectarlo <b>con su sonido</b>. El sonido sale por el computador del proyector; el monitor de aquí lo muestra en silencio. Mejor en <b>MP4</b> (como llegan por WhatsApp). También puede arrastrarlos a la lista.</p>
+      <div class="scroll grid-fondos" id="videosGrid"></div>
     </div>
 
     <!-- ESTILO -->

@@ -548,6 +548,7 @@
     $('#fondoCat').value = elegirCat ?? store.get('fondoCat', '');
     if ($('#fondoCat').selectedIndex < 0) $('#fondoCat').value = '';
     pintarFondos();
+    pintarVideos();
   }
   let fondosKey = '';
   function pintarFondos() {
@@ -572,7 +573,10 @@
   }
 
   // ---------- Añadir fondo (botón o arrastrar): se guarda solo en Mis fondos ----------
-  const FONDO_EXT = /\.(jpe?g|png|webp|gif|mp4|webm)$/i;
+  const FONDO_EXT = /\.(jpe?g|png|webp|gif|mp4|webm|mov|m4v)$/i;
+  const VIDEO_EXT = /\.(mp4|webm|mov|m4v)$/i;
+  const FONDO_UI = { prog: '#fondoProg', btn: '#btnAddFondo', ext: FONDO_EXT, aviso: 'Use imágenes (.jpg .png .webp .gif) o videos (.mp4 .webm)', listo: (n) => (n === 1 ? '✔ Fondo guardado en ⭐ Mis fondos' : `✔ ${n} fondos guardados en ⭐ Mis fondos`) };
+  const VIDEO_UI = { prog: '#videoProg', btn: '#btnAddVideo', ext: VIDEO_EXT, aviso: 'Use videos .mp4, .webm, .mov o .m4v', listo: (n) => (n === 1 ? '✔ Video guardado: haga clic en él para proyectarlo con sonido' : `✔ ${n} videos guardados`) };
   function subirFondo(file, alProgreso) {
     return new Promise((resolve, reject) => {
       const x = new XMLHttpRequest();
@@ -585,13 +589,13 @@
     });
   }
   let subiendo = false;
-  async function añadirFondos(files) {
-    const lista = [...files].filter((f) => FONDO_EXT.test(f.name));
-    if (!lista.length) return toast('Use imágenes (.jpg .png .webp .gif) o videos (.mp4 .webm)');
+  async function añadirFondos(files, ui = FONDO_UI) {
+    const lista = [...files].filter((f) => ui.ext.test(f.name));
+    if (!lista.length) return toast(ui.aviso);
     if (subiendo) return toast('Espere a que termine de guardar los anteriores');
     subiendo = true;
-    const prog = $('#fondoProg'), barra = prog.querySelector('i'), txt = prog.querySelector('span');
-    prog.classList.remove('hidden'); $('#btnAddFondo').disabled = true;
+    const prog = $(ui.prog), barra = prog.querySelector('i'), txt = prog.querySelector('span');
+    prog.classList.remove('hidden'); $(ui.btn).disabled = true;
     let ok = 0;
     try {
       for (let i = 0; i < lista.length; i++) {
@@ -603,13 +607,13 @@
         } catch (err) { toast(`No se pudo guardar «${f.name}»: ${err.message}`); }
       }
     } finally {
-      subiendo = false; $('#btnAddFondo').disabled = false;
+      subiendo = false; $(ui.btn).disabled = false;
       prog.classList.add('hidden'); barra.style.width = '0';
     }
     if (ok) {
       fondosKey = '';
       await cargarFondos(MIS); // muestra Mis fondos con los nuevos
-      toast(ok === 1 ? '✔ Fondo guardado en ⭐ Mis fondos' : `✔ ${ok} fondos guardados en ⭐ Mis fondos`);
+      toast(ui.listo(ok));
     }
   }
   $('#btnAddFondo').addEventListener('click', () => $('#fondoFile').click());
@@ -645,6 +649,95 @@
   });
   window.Miniaturas?.hover($('#fondosGrid'), '.fondo');
   $('#btnFondoColor').addEventListener('click', () => guardarEstilo({ fondo: { tipo: 'color', valor: $('#fondoColor').value } }, true));
+
+  // ================================================================ VIDEOS CON SONIDO
+  // Informe misionero, testimonio, anuncio… Un clic lo pone al aire con su audio. El servidor lleva el reloj
+  // (estado.media) y el proyector se sincroniza; aquí solo se manda play/pausa/ir/volumen. La duración se lee
+  // con un <video> oculto (los .webm grabados en el navegador no la traen: se busca al final del archivo).
+  const fmtT = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+  const medir = document.createElement('video');
+  medir.muted = true; medir.preload = 'metadata';
+  let medirId = null, durLocal = 0, finAvisado = null, arrastrando = false, volT;
+  const media = () => estado && estado.media;
+  const posMedia = (m) => m.estado === 'play' ? m.pos + (Date.now() + (estado._dif || 0) - m.t) / 1000 : m.pos;
+  const durMedia = (m) => (m && m.duracion) || durLocal || 0;
+  const ordenMedia = (body) => api('/api/media', { method: 'POST', body }).catch((e) => toast('Error: ' + e.message));
+  function medirDuracion(m) {
+    if (medirId === m.id) return;
+    medirId = m.id; durLocal = 0;
+    const id = m.id;
+    const listo = (d) => {
+      if (medirId !== id || !(d > 0) || !Number.isFinite(d)) return;
+      durLocal = d; if (!m.duracion) ordenMedia({ duracion: d });
+      medir.onerror = null; medir.removeAttribute('src'); medir.load();
+    };
+    medir.onloadedmetadata = () => {
+      if (Number.isFinite(medir.duration)) return listo(medir.duration);
+      medir.ondurationchange = () => { if (Number.isFinite(medir.duration)) listo(medir.duration); };
+      medir.currentTime = 1e7; // .webm sin duración: al ir al final el navegador la descubre
+    };
+    medir.onerror = () => { if (medirId === id) toast('⚠ Este video no se puede reproducir aquí. Conviértalo a MP4 (H.264) e inténtelo de nuevo.', 6000); };
+    medir.src = m.url;
+  }
+  function pintarVideos() {
+    const lista = FONDOS.filter((f) => f.tipo === 'video');
+    lista.sort((a, b) => (b.categoria === MIS) - (a.categoria === MIS));
+    $('#videosGrid').innerHTML = lista.map((f) => `
+      <div class="fondo" data-url="${esc(f.url)}" data-nombre="${esc(f.nombre)}" title="${esc(f.nombre)}">
+        ${f.mini ? `<img decoding="async" src="${esc(f.mini)}" alt="">` : `<img class="mini-video" data-video="${esc(f.url)}" data-t="2" data-clave="${esc(f.clave || '')}" alt="">`}
+        <span class="tag">🔊 ${esc(f.nombre.replace(/\.[^.]+$/, ''))}</span>
+      </div>`).join('') || '<div class="empty"><span class="big">🎬</span>Todavía no hay videos.<br>Pulse <b>➕ Añadir video</b> o arrastre aquí el archivo (por ejemplo el informe misionero).</div>';
+    window.Miniaturas?.activar($('#videosGrid'));
+    pintarMedia();
+  }
+  function pintarMedia() {
+    const m = media();
+    $('#vidPlayer').classList.toggle('hidden', !m);
+    $$('#videosGrid .fondo').forEach((el) => el.classList.toggle('active', !!m && el.dataset.url === m.url));
+    if (!m) { medirId = null; return; }
+    medirDuracion(m);
+    $('#vidNombre').textContent = m.nombre.replace(/\.[^.]+$/, '');
+    $('#vidPlay').textContent = m.estado === 'play' ? '⏸ Pausa' : '▶ Reproducir';
+    $('#vidPlay').classList.toggle('primary', m.estado === 'play');
+    $('#vidMute').textContent = m.silencio ? '🔇' : '🔊';
+    $('#vidMute').classList.toggle('on', !!m.silencio);
+    if (document.activeElement !== $('#vidVol')) { $('#vidVol').value = m.volumen; $('#vidVolTxt').textContent = m.volumen + ' %'; }
+    $('#vidBucle').checked = !!m.bucle;
+    relojMedia();
+  }
+  function relojMedia() {
+    const m = media(); if (!m) return;
+    const d = durMedia(m), p = posMedia(m), pv = d ? Math.min(d, p) : p;
+    $('#vidTiempo').textContent = `${fmtT(pv)} / ${d ? fmtT(d) : '…'}`;
+    if (!arrastrando && d) $('#vidBarra').value = Math.round((pv / d) * 1000);
+    // Si no hay proyector abierto que avise el final, lo avisa el panel (un poco después, para no adelantarse)
+    const vuelta = m.id + ':' + m.t;
+    if (m.estado === 'play' && d && p >= d + 0.6 && finAvisado !== vuelta) { finAvisado = vuelta; ordenMedia({ fin: m.id }); }
+  }
+  setInterval(() => { if (media() && media().estado === 'play') relojMedia(); }, 250);
+  $('#videosGrid').addEventListener('click', (e) => {
+    const f = e.target.closest('.fondo'); if (!f) return;
+    ordenMedia({ url: f.dataset.url, nombre: f.dataset.nombre });
+  });
+  window.Miniaturas?.hover($('#videosGrid'), '.fondo');
+  $('#vidPlay').addEventListener('click', () => { const m = media(); if (m) ordenMedia({ accion: m.estado === 'play' ? 'pausa' : 'play' }); });
+  $('#vidInicio').addEventListener('click', () => ordenMedia({ ir: 0 }));
+  $('#vidQuitar').addEventListener('click', () => ordenMedia({ accion: 'quitar' }));
+  $('#vidMute').addEventListener('click', () => { const m = media(); if (m) ordenMedia({ silencio: !m.silencio }); });
+  $('#vidBucle').addEventListener('change', (e) => ordenMedia({ bucle: e.target.checked }));
+  $('#vidVol').addEventListener('input', (e) => {
+    $('#vidVolTxt').textContent = e.target.value + ' %';
+    clearTimeout(volT); volT = setTimeout(() => ordenMedia({ volumen: +e.target.value }), 60);
+  });
+  const barraV = $('#vidBarra');
+  barraV.addEventListener('input', () => { arrastrando = true; const d = durMedia(media()); if (d) $('#vidTiempo').textContent = `${fmtT((barraV.value / 1000) * d)} / ${fmtT(d)}`; });
+  barraV.addEventListener('change', () => { arrastrando = false; const d = durMedia(media()); if (d) ordenMedia({ ir: (barraV.value / 1000) * d }); });
+  $('#btnAddVideo').addEventListener('click', () => $('#videoFile').click());
+  $('#videoFile').addEventListener('change', (e) => { const fs = e.target.files; if (fs.length) añadirFondos(fs, VIDEO_UI); e.target.value = ''; });
+  const gridV = $('#videosGrid');
+  gridV.addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); gridV.classList.add('soltar'); } });
+  gridV.addEventListener('dragleave', (e) => { if (!gridV.contains(e.relatedTarget)) gridV.classList.remove('soltar'); });
+  gridV.addEventListener('drop', (e) => { e.preventDefault(); gridV.classList.remove('soltar'); if (e.dataTransfer?.files?.length) añadirFondos(e.dataTransfer.files, VIDEO_UI); });
 
   // ================================================================ ESTILO
   const getK = (o, k) => k.split('.').reduce((a, x) => (a == null ? a : a[x]), o);
@@ -824,6 +917,7 @@
     const cambioEstilo = !estado || JSON.stringify(estado.estilo) !== JSON.stringify(st.estilo);
     const ea = (estado && estado.estilo) || {}, eb = st.estilo || {};
     const cambioLineas = !!estado && (ea.lineasMax !== eb.lineasMax || ea.letrasRenglon !== eb.letrasRenglon);
+    st._dif = st.ahora ? st.ahora - Date.now() : 0; // reloj del servidor (para el tiempo del video)
     estado = st;
     // «Líneas por diapositiva» o «Letras por renglón» cambió: la canción abierta se vuelve a repartir
     if (cambioLineas && ctx && ctx.tipo === 'cancion' && CAN.actual) abrirCancion(CAN.actual);
@@ -835,6 +929,7 @@
     if (!st.vivo) { liveIdx = -1; }
     marcar();
     if (cambioEstilo) { pintarFormEstilo(st.estilo); if (FONDOS.length) marcarFondoActivo(); }
+    pintarMedia();
     window.PP?.alEstado?.(st);
     repartirEstado(st);
   }

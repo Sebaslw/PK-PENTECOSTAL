@@ -13,6 +13,10 @@ const NAV = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Progra
 
 function servidor(puerto, extra = {}) {
   const datos = fs.mkdtempSync(path.join(os.tmpdir(), 'pk-cap-'));
+  // Un video propio de ejemplo para la pestaña 🎬 Videos (es uno de los fondos animados, con otro nombre)
+  const subidos = path.join(datos, 'BSPK', 'fondos', 'Subidos');
+  fs.mkdirSync(subidos, { recursive: true });
+  fs.copyFileSync(path.join(RAIZ, 'fondos', 'VIDEOS ANIMADOS', '355595_medium.mp4'), path.join(subidos, 'Informe misionero 2026.mp4'));
   const ch = spawn(process.execPath, [path.join(RAIZ, 'PK-PENTECOSTAL', 'server.js')], { cwd: RAIZ, stdio: 'ignore',
     env: { ...process.env, PORT: String(puerto), PORT_PROYECTOR: String(puerto + 1), PORT_WEB: '0', PK_DATA_ROOT: datos, ...extra } });
   return { ch, datos, url: `http://127.0.0.1:${puerto}` };
@@ -90,7 +94,7 @@ async function navegador() {
     }
 
     // ---------- Panel 1600x900
-    if (quiere('01-panel-biblia', '02-canciones', '03-texto', '05-estilo', '06-obs-overlay', '07-obs-banner', '08-obs-urls', '11-editor-cancion', '04-fondos')) {
+    if (quiere('01-panel-biblia', '02-canciones', '03-texto', '05-estilo', '06-obs-overlay', '07-obs-banner', '08-obs-urls', '11-editor-cancion', '04-fondos', '22-videos')) {
       await abrir(S.url + '/', 1600, 900);
       await tab('biblia'); await version('RV1960'); await sleep(800); await versiculo('Juan 3:16', 16); await foto('01-panel-biblia');
       await tab('texto'); await escribir('#txtTitulo', 'Anuncios'); await escribir('#txtCuerpo', 'Bienvenidos a la casa de Dios\n\nCulto de jovenes: sabado 6:00 p. m.\n\nVigilia: viernes 9:00 p. m.');
@@ -102,6 +106,8 @@ async function navegador() {
       await tab('canciones'); await cancion('A La Escuela Bíblica', null, 'escuela bíblica'); await escribir('#canBuscar', ''); await sleep(500);
       await tab('estilo'); await foto('05-estilo');
       await tab('fondos'); await sleep(2500); await foto('04-fondos');
+      await tab('videos'); await sleep(1500); await clic('#videosGrid .fondo', 'Informe misionero'); await sleep(3500); await foto('22-videos');
+      await clic('#vidQuitar'); await sleep(1200);
       await tab('canciones'); await sleep(300);
       await clic('#cActions button', 'Editar'); await sleep(1200); await foto('11-editor-cancion');
       await nav.ev(`document.querySelector('#dlgCancion').close(); true`); await sleep(400);

@@ -121,6 +121,18 @@ mark { background: rgba(248,184,0,.3); color: inherit; border-radius: 3px; }
 .fondo.active { border-color: var(--warn); }
 /* Añadir fondo + Mis fondos */
 .add-fondo { display: flex; gap: 8px; margin: 10px 0 2px; }
+/* Videos con sonido */
+.vid-player { background: var(--panel2); border: 1px solid var(--live); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.vid-cab { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; min-width: 0; }
+.vid-cab b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vid-cab .dot.live { background: var(--live); }
+.vid-barra { width: 100%; margin: 4px 0 8px; accent-color: var(--live); }
+.vid-fila { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.vid-fila input[type=range] { accent-color: var(--acc); }
+.vid-tiempo { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vid-fila .vid-tiempo:first-of-type { flex: 1; text-align: center; }
+.vid-chk { display: inline-flex !important; align-items: center; gap: 5px; margin: 0 !important; white-space: nowrap; cursor: pointer; }
+#videosGrid .fondo.active { border-color: var(--live); }
 .add-fondo button { font-weight: 700; padding: 9px 12px; }
 .fondo-prog { margin: 6px 0 2px; font-size: 12px; color: var(--muted); }
 .fondo-prog .barra { height: 6px; border-radius: 3px; background: var(--panel2); overflow: hidden; margin-bottom: 4px; }

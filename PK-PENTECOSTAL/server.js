@@ -153,7 +153,7 @@ const urlProyector = () => (webActiva ? `http://proyector.${DOMINIO}${sufijoWeb(
 let almacenPendiente = null;
 const APP_NOMBRE = 'PK-PENTECOSTAL';
 // Desde el código fuente (.zip) se lee del package.json del proyecto, para que no se quede en una versión vieja
-const APP_VERSION = process.env.PK_VERSION || (() => { try { return require(path.join(__dirname, '..', 'package.json')).version; } catch (_) { return '2.0.10'; } })();
+const APP_VERSION = process.env.PK_VERSION || (() => { try { return require(path.join(__dirname, '..', 'package.json')).version; } catch (_) { return '2.1.0'; } })();
 const ABRIR = process.argv.includes('--abrir');
 
 if (parseInt(process.versions.node, 10) < 16) {
@@ -165,12 +165,12 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm',
+  '.gif': 'image/gif', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.m4v': 'video/mp4', '.mov': 'video/mp4',
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf',
   '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4',
 };
 const IMG_EXT = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
-const VID_EXT = ['.mp4', '.webm'];
+const VID_EXT = ['.mp4', '.webm', '.m4v', '.mov'];
 
 // ---------------------------------------------------------------- Estado / configuración
 const DEFAULT_STYLE = {
@@ -355,6 +355,7 @@ const state = {
   vivo: null,        // { tipo, titulo, texto, ref, id }
   negro: false,      // pantalla negra
   ocultarTexto: false,
+  media: null,       // video con sonido al aire (informe misionero…): ver /api/media
   estilo: config.estilo,
   overlay: { visible: false, item: null, id: 0 },  // rótulo al aire
   banner: { visible: false },
@@ -409,13 +410,13 @@ function visorDe(req, url) {
 }
 function visor(n) {
   if (n === 1) return state;
-  if (!visores.has(n)) visores.set(n, { vivo: null, negro: false, ocultarTexto: false, estilo: deepMerge(DEFAULT_STYLE, config.estilosVisor[n] || config.estilo) });
+  if (!visores.has(n)) visores.set(n, { vivo: null, negro: false, ocultarTexto: false, media: null, estilo: deepMerge(DEFAULT_STYLE, config.estilosVisor[n] || config.estilo) });
   return visores.get(n);
 }
 function vista(n) {
   if (n === 1) return { ...state, visor: 1, ahora: Date.now() };
   const v = visor(n);
-  return { ...state, vivo: v.vivo, negro: v.negro, ocultarTexto: v.ocultarTexto, estilo: v.estilo, visor: n, ahora: Date.now() };
+  return { ...state, vivo: v.vivo, negro: v.negro, ocultarTexto: v.ocultarTexto, media: v.media, estilo: v.estilo, visor: n, ahora: Date.now() };
 }
 
 const clients = new Set();
@@ -1402,6 +1403,40 @@ async function handle(req, res) {
     broadcast();
     return sendJSON(res, { ok: true });
   }
+  // --- Video con sonido (informe misionero, testimonio…). No se guarda en config: al abrir el programa no hay nada sonando.
+  // El reloj vive aquí: { pos (s) en el instante t (ms) } y cada salida calcula dónde va. Solo suena el proyector.
+  if (p === '/api/media' && req.method === 'POST') {
+    const b = await readBody(req);
+    const v = visor(visorDe(req, url));
+    const ahora = Date.now();
+    const posActual = (m) => m.estado === 'play' ? m.pos + (ahora - m.t) / 1000 : m.pos;
+    const num = (x, min, max) => Math.min(max, Math.max(min, +x || 0));
+    if (b.url) {
+      const u = String(b.url);
+      if (!u.startsWith('/fondos/') || !VID_EXT.includes(path.extname(decodeURIComponent(u.split('?')[0])).toLowerCase())) return sendJSON(res, { error: 'Solo videos de la biblioteca' }, 400);
+      const ant = v.media;
+      v.media = { url: u, nombre: String(b.nombre || decodeURIComponent(u.split('/').pop())).slice(0, 200), estado: 'play', pos: 0, t: ahora, id: ahora,
+        volumen: ant ? ant.volumen : 100, silencio: false, bucle: !!b.bucle, duracion: 0,
+        textoAntes: ant ? ant.textoAntes : v.ocultarTexto };
+      v.ocultarTexto = true; // el video se ve limpio, sin letras encima (H las vuelve a mostrar)
+    } else if (v.media) {
+      const m = v.media;
+      if (b.fin != null && +b.fin !== m.id) return sendJSON(res, { ok: true, media: m }); // aviso de un video anterior
+      if (b.accion === 'quitar' || (b.fin != null && !m.bucle)) { v.ocultarTexto = !!m.textoAntes; v.media = null; }
+      else {
+        if (b.ir != null) { m.pos = num(b.ir, 0, m.duracion || 86400); m.t = ahora; }
+        if (b.accion === 'pausa' && m.estado === 'play') { m.pos = posActual(m); m.t = ahora; m.estado = 'pausa'; }
+        if (b.accion === 'play' && m.estado !== 'play') { if (m.duracion && m.pos >= m.duracion - 0.05) m.pos = 0; m.t = ahora; m.estado = 'play'; }
+        if (b.fin != null && m.bucle) { m.pos = 0; m.t = ahora; m.estado = 'play'; }
+        if (b.volumen != null) m.volumen = num(b.volumen, 0, 100);
+        if (typeof b.silencio === 'boolean') m.silencio = b.silencio;
+        if (typeof b.bucle === 'boolean') m.bucle = b.bucle;
+        if (b.duracion != null && +b.duracion > 0 && Number.isFinite(+b.duracion)) m.duracion = +(+b.duracion).toFixed(3);
+      }
+    }
+    broadcast();
+    return sendJSON(res, { ok: true, media: v.media });
+  }
   if (p === '/api/estilo' && req.method === 'POST') {
     const b = await readBody(req);
     const n = visorDe(req, url);
@@ -1465,7 +1500,7 @@ async function handle(req, res) {
   if (p === '/api/subir' && req.method === 'PUT') { // subida de imágenes/videos a fondos/Subidos
     const nombre = path.basename(url.searchParams.get('nombre') || '').replace(/[^\w.\- ()áéíóúñÁÉÍÓÚÑ]/g, '_');
     const ext = path.extname(nombre).toLowerCase();
-    if (!nombre || ![...IMG_EXT, ...VID_EXT].includes(ext)) return sendJSON(res, { error: 'Solo imágenes (.jpg .png .webp .gif) o videos (.mp4 .webm)' }, 400);
+    if (!nombre || ![...IMG_EXT, ...VID_EXT].includes(ext)) return sendJSON(res, { error: 'Solo imágenes (.jpg .png .webp .gif) o videos (.mp4 .webm .mov .m4v)' }, 400);
     const dir = path.join(PRIV.fondos, 'Subidos');
     fs.mkdirSync(dir, { recursive: true });
     let dest = path.join(dir, nombre), n = 1;

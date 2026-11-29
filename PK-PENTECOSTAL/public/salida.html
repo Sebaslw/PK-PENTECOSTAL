@@ -17,7 +17,10 @@
   body.chroma { background: #00b140; }
   /* Lienzo: en el proyector tiene la resolución elegida (p. ej. 3200×1440 LED) y se escala a la pantalla */
   #lienzo { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; overflow: hidden; container-type: size; transform-origin: 0 0; }
-  #bg, #dim, #stage, #negro { position: absolute; inset: 0; }
+  #bg, #dim, #media, #stage, #negro { position: absolute; inset: 0; }
+  #media { pointer-events: none; }
+  #media .capa-media { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .5s ease; }
+  #media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
   #bg > * { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .8s ease; }
   #bg .capa > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #bg .ajuste-llenar > * { object-fit: cover; }
@@ -66,6 +69,7 @@
 <div id="lienzo">
 <div id="bg"></div>
 <div id="dim"></div>
+<div id="media"></div>
 <div id="stage"></div>
 <div id="negro"></div>
 </div>
@@ -174,13 +178,86 @@
   let enPantalla = true;
   const ES_MONITOR = qs.get('monitor') === '1';
   function videoFondo() {
-    const play = !ES_MONITOR || (enPantalla && !document.hidden);
+    const play = (!ES_MONITOR || (enPantalla && !document.hidden)) && !mediaVid;
     bg.querySelectorAll('video').forEach((v) => { if (play) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); });
   }
   if (ES_MONITOR) {
     document.addEventListener('visibilitychange', videoFondo);
     if ('IntersectionObserver' in window) new IntersectionObserver((e) => { enPantalla = e[e.length - 1].isIntersecting; videoFondo(); }).observe(document.documentElement);
   }
+
+  // ---------- Video con sonido (informe misionero, testimonio…) ----------
+  // Va encima del fondo y debajo de las letras. El servidor lleva el reloj ({ pos en el instante t }) y aquí
+  // se calcula dónde debe ir; si se desfasa más de 0,8 s se corrige. SOLO suena la salida de pantalla
+  // (proyector / LED): el monitor del panel lo muestra en silencio, si no se oiría doble.
+  const mediaEl = document.getElementById('media');
+  const SUENA = MODO === 'pantalla' && !ES_MONITOR;
+  let mediaId = null, mediaVid = null, relojDif = 0, sonidoBloqueado = false, avisoSonido = null, ultimaMedia = null;
+  const posMedia = (m) => m.estado === 'play' ? m.pos + (Date.now() + relojDif - m.t) / 1000 : m.pos;
+  function avisarFin(id) {
+    if (!SUENA) return; // el panel también lo avisa; el monitor no hace falta
+    fetch('/api/media?canal=' + VISOR, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fin: id }) }).catch(() => {});
+  }
+  function quitarMedia() {
+    mediaId = null;
+    const v = mediaVid; mediaVid = null;
+    if (avisoSonido) { avisoSonido.remove(); avisoSonido = null; }
+    if (!v) return;
+    v.parentElement.style.opacity = 0;
+    setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); v.parentElement.remove(); }, 600);
+    videoFondo();
+  }
+  // Un navegador común (no la app) no deja sonar un video sin un clic antes: suena en silencio y pide el clic
+  function pedirClic() {
+    sonidoBloqueado = true;
+    if (avisoSonido) return;
+    avisoSonido = document.createElement('div');
+    avisoSonido.textContent = /^en/.test((last && last.idioma) || '') ? '🔊 Click to turn on the sound' : '🔊 Clic aquí para activar el sonido';
+    avisoSonido.style.cssText = 'position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:30;padding:12px 22px;border-radius:10px;background:rgba(0,0,0,.8);color:#fff;font:600 18px Segoe UI,sans-serif;cursor:pointer';
+    document.body.appendChild(avisoSonido);
+    addEventListener('pointerdown', () => { sonidoBloqueado = false; if (avisoSonido) { avisoSonido.remove(); avisoSonido = null; } if (ultimaMedia) aplicarMedia(ultimaMedia); }, { once: true });
+  }
+  function reproducir(v) {
+    const p = v.play();
+    if (p) p.catch((e) => {
+      if (e && e.name === 'NotAllowedError' && !v.muted) { v.muted = true; pedirClic(); v.play().catch(() => {}); }
+    });
+  }
+  function aplicarMedia(m) {
+    ultimaMedia = m;
+    if (MODO !== 'pantalla' || !m) { quitarMedia(); return; }
+    if (m.id !== mediaId) {
+      quitarMedia();
+      mediaId = m.id;
+      const capa = document.createElement('div');
+      capa.className = 'capa-media';
+      const v = document.createElement('video');
+      Object.assign(v, { playsInline: true, preload: 'auto', loop: false });
+      v.muted = true; // se enciende abajo cuando corresponde (así nunca suena un instante en el monitor)
+      v.src = m.url;
+      const id = m.id;
+      v.addEventListener('ended', () => {
+        if (mediaId !== id) return;
+        if (ultimaMedia && ultimaMedia.bucle) { v.currentTime = 0; reproducir(v); }
+        avisarFin(id);
+      });
+      v.addEventListener('error', () => { if (mediaId === id) console.warn('PK-PENTECOSTAL: no se pudo reproducir el video', m.url); });
+      capa.appendChild(v); mediaEl.appendChild(capa);
+      requestAnimationFrame(() => requestAnimationFrame(() => { capa.style.opacity = 1; }));
+      mediaVid = v;
+      videoFondo(); // el video de fondo se pausa mientras tanto (libera el decodificador)
+    }
+    const v = mediaVid;
+    v.volume = Math.max(0, Math.min(1, (m.volumen ?? 100) / 100));
+    v.muted = !SUENA || !!m.silencio || sonidoBloqueado;
+    const esperado = posMedia(m);
+    const dentro = !m.duracion || esperado < m.duracion - 0.3;
+    if (dentro && Math.abs(v.currentTime - esperado) > 0.8 && !(m.bucle && v.ended)) v.currentTime = Math.max(0, esperado);
+    if (m.estado === 'play') { if (v.paused && (!v.ended || m.bucle) && dentro) reproducir(v); }
+    else if (!v.paused) v.pause();
+  }
+  // Revisión periódica del desfase (p. ej. si el video se trabó cargando)
+  setInterval(() => { if (mediaVid && ultimaMedia && ultimaMedia.estado === 'play') aplicarMedia(ultimaMedia); }, 2000);
 
   // ---------- Ajuste automático del tamaño de letra ----------
   function ajustar(txtEl, contenedor, maxPx, minPx = 14) {
@@ -340,6 +417,7 @@
     document.body.classList.toggle('oculto', !!st.ocultarTexto);
     if (dimensionar(st.estilo)) ultimoId = Symbol(); // cambió la resolución: se vuelve a ajustar el texto
     aplicarFondo(st.estilo);
+    aplicarMedia(st.media || null);
     const id = st.vivo ? st.vivo.id : null;
     const estKey = JSON.stringify(st.estilo);
     if (id !== ultimoId || estKey !== ultimoEstiloKey) {
@@ -363,7 +441,7 @@
       return;
     }
     const es = new EventSource('/api/eventos?canal=' + VISOR);
-    es.addEventListener('estado', (e) => aplicar(JSON.parse(e.data)));
+    es.addEventListener('estado', (e) => { const st = JSON.parse(e.data); if (st.ahora) relojDif = st.ahora - Date.now(); aplicar(st); });
     es.onerror = () => { /* EventSource reconecta solo */ };
   }
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(conectar);

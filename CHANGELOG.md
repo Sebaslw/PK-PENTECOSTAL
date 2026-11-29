@@ -7,6 +7,16 @@ Todas las versiones publicadas, de la más nueva a la más antigua. Cada una tie
 
 (Nada por ahora.)
 
+## 2.1.0 · 2026-11-28 · Videos con sonido
+
+- 🎬 **Nueva pestaña Videos: videos con sonido** (informe misionero, testimonio, anuncio…). Un clic y se proyecta con su audio; las letras se ocultan solas y vuelven al terminar.
+- 🎬 Controles en el panel: ⏸ pausa / ▶ seguir, ⏮ al inicio, barra para ir a cualquier parte, volumen, 🔇 silencio, 🔁 repetir y ⏹ quitar.
+- 🔊 Suena solo en el proyector; el monitor del panel lo muestra en silencio (sin eco). Si el proyector se abre en un navegador común, pide un clic para activar el sonido.
+- 🎬 Acepta .mp4 (como llegan por WhatsApp), .webm, .mov y .m4v. Los videos de **fondo** siguen sin sonido, como siempre.
+- 🛠 Prueba nueva: `npm run probar-video` (comprueba que el proyector suena de verdad, en WEBM y MP4).
+- 📘 Manual, README, página y LEEME con la pestaña Videos; capturas nuevas.
+- ⬆ Sus canciones, fondos y ajustes se conservan; la 2.0.10 instalada se actualiza sola a esta versión.
+
 ## 2.0.10 · 2026-11-28 · Logo actual en todo y Linux .deb que se actualiza solo
 
 - 🐧 **Linux .deb se actualiza solo**, igual que el .AppImage (Linux pide la contraseña para instalar la versión nueva).
