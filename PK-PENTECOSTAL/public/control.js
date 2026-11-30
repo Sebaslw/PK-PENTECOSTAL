@@ -39,6 +39,7 @@
 
   // ================================================================ Pestañas
   function abrirTab(name) {
+    if (!document.querySelector('#tabs [data-tab="' + name + '"]')) name = 'biblia'; // pestaña que no existe en esta edición
     $$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     $$('.pane').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== name));
     $('.layout').classList.toggle('hidden', name === 'obs');
@@ -96,7 +97,13 @@
       ((data[b] ||= {})[c] ||= []).push([v, t, hasta]);
       flat.push([b, c, v, t, norm(t), hasta]);
     }
-    Object.assign(BIB, { nombre, data, flat, ingles: window.esBibliaIngles(nombre) });
+    Object.assign(BIB, { nombre, data, flat, ingles: window.esBibliaIngles(nombre), titulos: {} });
+    // Títulos de los Salmos de esta traducción («Salmo de David…»): se muestran encima del versículo 1
+    api('/api/salmos-titulos?v=' + encodeURIComponent(versionCorta(nombre))).then((t) => {
+      if (BIB.nombre !== nombre) return;
+      BIB.titulos = t || {};
+      if (ctx?.tipo === 'biblia' && ctx.libro === 19) pintarTituloSalmo();
+    }).catch(() => {});
     store.set('biblia', nombre);
     store.set(BIB.ingles ? 'bibliaEN' : 'bibliaES', nombre);
     pintarLibros();
@@ -136,6 +143,7 @@
     $('#cSub').textContent = `${BIB.nombre} · ${totalVersos} versículos`;
     $('#cActions').innerHTML = `<button data-act="prevCap">◀ Cap.</button><button data-act="nextCap">Cap. ▶</button>`;
     $('#items').innerHTML = ctx.items.map((x, i) => `<div class="verse" data-i="${i}"><span class="n">${x.n}</span><span>${esc(x.t)}</span></div>`).join('');
+    pintarTituloSalmo();
     $('#items').scrollTop = 0;
     liveIdx = -1; selRange = null; selAnchor = -1;
     if (versos) {
@@ -166,6 +174,12 @@
     return true;
   }
 
+  const tituloSalmo = () => (ctx?.tipo === 'biblia' && ctx.libro === 19 && BIB.titulos ? BIB.titulos[ctx.cap] || '' : '');
+  function pintarTituloSalmo() {
+    $('#items .salmo-titulo')?.remove();
+    const t = tituloSalmo();
+    if (t) $('#items').insertAdjacentHTML('afterbegin', `<div class="salmo-titulo" title="Título del Salmo: sale encima del versículo 1 (Estilo → Título de los Salmos)">${esc(t)}</div>`);
+  }
   function refTexto(a, b) {
     const it = ctx.items;
     const va = it[a].v, vb = it[b].hasta || it[b].v;
@@ -178,7 +192,9 @@
     const texto = it.length > 1 ? it.map((x) => `[[${x.n || x.v}]] ${x.t}`).join(' ') : it[0].t;
     const ref = refTexto(a, b);
     // grupo = versículos del capítulo: la salida usa un tamaño de letra parejo para todo el capítulo
-    irAlAire({ tipo: 'biblia', titulo: ref, texto, ref: `${ref}  ·  ${versionCorta(BIB.nombre)}`, grupo: ctx.items.map((x) => x.t) });
+    // Salmo con título: va encima cuando se proyecta desde el versículo 1
+    const encabezado = a === 0 && estado?.estilo?.tituloSalmo !== false ? tituloSalmo() || undefined : undefined;
+    irAlAire({ tipo: 'biblia', titulo: ref, texto, ref: `${ref}  ·  ${versionCorta(BIB.nombre)}`, grupo: ctx.items.map((x) => x.t), encabezado });
     marcar();
   }
 
@@ -373,10 +389,26 @@
       ? `<button data-act="guardarEnLinea" class="primary" title="Guardarla para usarla sin internet">💾 Guardar en mi cancionero</button><button data-act="verEnLinea" title="Fuente: generacionpentecostal.com">🔗 Ver en la página</button>`
       : `<button data-act="editar">✎ Editar</button>`;
     pintarSlides();
+    window.PKX?.alAbrirCancion?.(s);
   }
   function pintarSlides() {
-    $('#items').innerHTML = `<div class="slides">${ctx.items.map((it, i) => `<div class="slide" data-i="${i}"><span class="num"><b>${i + 1}</b>${i < 9 ? ' · ' + (window.I18N ? window.I18N.t('tecla') : 'tecla') + ' ' + (i + 1) : ''}</span>${esc(it.texto)}</div>`).join('')}</div>`;
+    const tecla = (i) => (i < 9 ? ' · ' + (window.I18N ? window.I18N.t('tecla') : 'tecla') + ' ' + (i + 1) : '');
+    // Diapositivas de una presentación: miniatura de la imagen
+    $('#items').innerHTML = `<div class="slides${ctx.items.some((it) => it.imagen) ? ' slides-img' : ''}">${ctx.items.map((it, i) => it.imagen
+      ? `<div class="slide img" data-i="${i}"><span class="num"><b>${i + 1}</b>${tecla(i)}</span><img loading="lazy" decoding="async" src="${esc(it.imagen)}" alt=""></div>`
+      : `<div class="slide" data-i="${i}"><span class="num"><b>${i + 1}</b>${tecla(i)}</span>${esc(it.texto)}</div>`).join('')}</div>`;
     $('#items').scrollTop = 0; liveIdx = -1; marcar();
+  }
+  // Abre en el centro una lista de diapositivas armada por otra pestaña (Presentaciones)
+  function abrirDiapositivas(tipo, titulo, sub, items, acciones = '') {
+    CAN.actual = null;
+    $('#chapters').classList.add('hidden');
+    ctx = { tipo, items };
+    $('#cTitulo').textContent = titulo;
+    $('#cSub').textContent = sub;
+    $('#cActions').innerHTML = acciones;
+    pintarSlides();
+    window.PKX?.alAbrirCancion?.(null);
   }
   // Quita marcadores de himnario ("I", "II", "Coro", "Estrofa 2") de la primera línea
   function sinMarcador(texto) {
@@ -384,15 +416,16 @@
     if (l.length > 1 && /^(coro|estribillo|puente|[ivx]+|estrofa\s*\d+|chorus|refrain|bridge|verse\s*\d+)[.:)]?$/i.test(l[0].trim())) return l.slice(1).join('\n');
     return texto;
   }
-  function proyectarSlide(i) {
+  function proyectarSlide(i, extra) {
     if (!ctx || !ctx.items[i]) return;
     liveIdx = i;
     const it = ctx.items[i];
+    if (it.imagen) { irAlAire({ tipo: 'imagen', imagen: it.imagen, titulo: it.titulo || '', texto: '', ref: '' }); marcar(); return; }
     const cancion = ctx.tipo === 'cancion';
     const texto = cancion ? sinMarcador(it.texto) : it.texto;
     // grupo = todas las diapositivas: la salida usa UN solo tamaño de letra para toda la canción
     irAlAire({ tipo: ctx.tipo, titulo: it.titulo || '', texto, ref: it.ref || '',
-      grupo: cancion ? ctx.items.map((x) => sinMarcador(x.texto)) : undefined });
+      grupo: cancion ? ctx.items.map((x) => sinMarcador(x.texto)) : undefined, ...(extra || {}) });
     marcar();
   }
 
@@ -460,22 +493,45 @@
     pintarSlides();
   }
   $('#btnTxtCargar').addEventListener('click', () => cargarTexto($('#txtTitulo').value.trim(), $('#txtCuerpo').value));
+  // ---------- Notas guardadas (orden del culto, avisos, puntos de la predicación…)
+  // Viven en el programa (BSPK/config.json): se ven igual en el computador y en los celulares y entran en el
+  // respaldo .zip. Antes se guardaban solo en el navegador: se pasan solas la primera vez.
+  let NOTAS = [], notaActual = null, notasRev = -1;
+  const guardarNotas = () => api('/api/notas', { method: 'PUT', body: NOTAS }).then((n) => { NOTAS = n; pintarGuardados(); });
+  async function cargarNotas() {
+    try { NOTAS = await api('/api/notas'); } catch (_) { return; }
+    const viejas = store.get('textos', []);
+    if (Array.isArray(viejas) && viejas.length) {
+      const ya = new Set(NOTAS.map((n) => n.titulo + '|' + n.cuerpo));
+      const nuevas = viejas.filter((x) => x && !ya.has((x.titulo || '') + '|' + x.cuerpo)).map((x) => ({ titulo: x.titulo || '', cuerpo: x.cuerpo || '', t: Date.now() }));
+      if (nuevas.length) { NOTAS = [...nuevas, ...NOTAS]; await guardarNotas().catch(() => {}); }
+      try { localStorage.removeItem('pp.textos'); } catch (_) { /* nada */ }
+    }
+    pintarGuardados();
+  }
   function pintarGuardados() {
-    const g = store.get('textos', []);
-    $('#txtGuardados').innerHTML = g.map((x, i) => `<div class="list-item" data-i="${i}"><button data-del="${i}" class="danger" style="float:right;padding:2px 8px">✕</button><div class="t">${esc(x.titulo || 'Sin título')}</div><div class="s">${esc(x.cuerpo.slice(0, 80))}</div></div>`).join('') || '<div class="hint">Nada guardado aún.</div>';
+    $('#txtGuardados').innerHTML = NOTAS.map((x) => `<div class="list-item nota${notaActual === x.id ? ' active' : ''}" data-id="${esc(x.id)}"><button data-del="${esc(x.id)}" class="danger nota-del" title="Eliminar esta nota">✕</button><div class="t">${esc(x.titulo || 'Sin título')}</div><div class="s">${esc(x.cuerpo.replace(/\s+/g, ' ').slice(0, 90))}</div></div>`).join('') || '<div class="hint">Nada guardado aún.</div>';
   }
   $('#btnTxtGuardar').addEventListener('click', () => {
     const titulo = $('#txtTitulo').value.trim(), cuerpo = $('#txtCuerpo').value;
     if (!cuerpo.trim()) return toast('Escriba algún texto');
-    const g = store.get('textos', []).filter((x) => x.titulo !== titulo || !titulo);
-    g.unshift({ titulo, cuerpo }); store.set('textos', g.slice(0, 50)); pintarGuardados(); toast('Guardado');
+    const igual = NOTAS.find((n) => n.id === notaActual) || (titulo && NOTAS.find((n) => n.titulo === titulo));
+    if (igual) Object.assign(igual, { titulo, cuerpo, t: Date.now() });
+    else NOTAS.unshift({ titulo, cuerpo, t: Date.now() });
+    guardarNotas().then(() => { const n = NOTAS.find((x) => x.titulo === titulo && x.cuerpo === cuerpo); notaActual = n ? n.id : null; pintarGuardados(); toast('Nota guardada'); }).catch((e) => toast('Error: ' + e.message));
   });
+  $('#btnTxtNueva')?.addEventListener('click', () => { notaActual = null; $('#txtTitulo').value = ''; $('#txtCuerpo').value = ''; pintarGuardados(); $('#txtTitulo').focus(); });
   $('#txtGuardados').addEventListener('click', (e) => {
-    const g = store.get('textos', []);
-    if (e.target.dataset.del) { g.splice(+e.target.dataset.del, 1); store.set('textos', g); return pintarGuardados(); }
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      const n = NOTAS.find((x) => x.id === del.dataset.del);
+      if (n && confirm(`¿Eliminar la nota "${n.titulo || 'Sin título'}"?`)) { NOTAS = NOTAS.filter((x) => x !== n); if (notaActual === n.id) notaActual = null; guardarNotas().catch((er) => toast('Error: ' + er.message)); }
+      return;
+    }
     const it = e.target.closest('.list-item'); if (!it) return;
-    const x = g[+it.dataset.i];
-    $('#txtTitulo').value = x.titulo; $('#txtCuerpo').value = x.cuerpo; cargarTexto(x.titulo, x.cuerpo);
+    const x = NOTAS.find((n) => n.id === it.dataset.id); if (!x) return;
+    notaActual = x.id;
+    $('#txtTitulo').value = x.titulo; $('#txtCuerpo').value = x.cuerpo; cargarTexto(x.titulo, x.cuerpo); pintarGuardados();
   });
 
   // ================================================================ Centro: clics y marcas
@@ -495,6 +551,8 @@
     if (a === 'prevCap') cambiarCap(-1);
     if (a === 'nextCap') cambiarCap(1);
     if (a === 'editar' && CAN.actual && !CAN.actual.enlinea) editarCancion(CAN.actual);
+    if (a === 'karaoke' && CAN.actual) window.PKX?.karaoke?.(CAN.actual);
+    if (a && window.PKX?.accion) window.PKX.accion(a);
     if (a === 'guardarEnLinea' && CAN.actual?.enlinea) guardarEnLinea(CAN.actual);
     if (a === 'verEnLinea' && CAN.actual?.url && /^https:\/\/www\.generacionpentecostal\.com\//.test(CAN.actual.url)) window.open(CAN.actual.url, '_blank', 'noopener');
   });
@@ -516,7 +574,14 @@
     if (el) { const r = el.getBoundingClientRect(), c = $('#items').getBoundingClientRect(); if (r.top < c.top || r.bottom > c.bottom) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   }
 
-  window.PK = { mover: (d) => mover(d), limpiar: () => limpiar() }; // usado por la barra del celular (movil.js)
+  // usado por la barra del celular (movil.js) y por las funciones nuevas (extras.js)
+  window.PK = {
+    mover: (d) => mover(d), limpiar: () => limpiar(),
+    abrirDiapositivas: (...a) => abrirDiapositivas(...a),
+    proyectar: (i, extra) => proyectarSlide(i, extra),
+    ctx: () => ctx, enAire: () => liveIdx, cancion: () => CAN.actual,
+    cargarFondos: () => cargarFondos(),
+  };
   function mover(delta) {
     if (!ctx) return;
     if (ctx.tipo === 'biblia') {
@@ -549,6 +614,7 @@
     if ($('#fondoCat').selectedIndex < 0) $('#fondoCat').value = '';
     pintarFondos();
     pintarVideos();
+    pintarSecciones();
   }
   let fondosKey = '';
   function pintarFondos() {
@@ -645,8 +711,41 @@
   $('#fondoAjuste').addEventListener('change', (e) => guardarEstilo({ ajusteFondo: e.target.value }, true));
   $('#fondosGrid').addEventListener('click', (e) => {
     const f = e.target.closest('.fondo'); if (!f) return;
-    guardarEstilo({ fondo: { tipo: f.dataset.tipo, valor: f.dataset.url } }, true);
+    const nuevo = { tipo: f.dataset.tipo, valor: f.dataset.url };
+    if (secElegir) { // «Elegir…» en una sección: este fondo es para esa sección
+      guardarEstilo({ fondosSeccion: { on: true, [secElegir]: nuevo } }, true);
+      toast(`Fondo de ${SEC_NOMBRE[secElegir]}: ${f.title}`);
+      secElegir = null; pintarSecciones();
+      return;
+    }
+    guardarEstilo({ fondo: nuevo }, true);
   });
+  // ---------- Fondo distinto para cada sección (Biblia, canciones, textos)
+  const SEC_NOMBRE = { biblia: '📖 Biblia', cancion: '🎵 Canciones', texto: '✏️ Textos y notas' };
+  let secElegir = null;
+  function pintarSecciones() {
+    const fsx = estado?.estilo?.fondosSeccion || {};
+    const caja = $('#secFondos'); if (!caja) return;
+    $('#secOn').checked = !!fsx.on;
+    caja.classList.toggle('apagado', !fsx.on);
+    $$('#secFondos [data-sec]').forEach((fila) => {
+      const k = fila.dataset.sec, v = fsx[k];
+      const nombre = v && v.valor ? (v.tipo === 'color' ? v.valor : decodeURIComponent(v.valor.split('/').pop())) : 'el fondo general';
+      const mini = fila.querySelector('.sec-mini');
+      const fondo = v && v.valor ? FONDOS.find((x) => x.url === v.valor) : null;
+      mini.style.background = v && v.tipo === 'color' ? v.valor : fondo && fondo.mini ? `center/cover url("${fondo.mini}")` : '';
+      fila.querySelector('.sec-nom').textContent = nombre;
+      fila.classList.toggle('eligiendo', secElegir === k);
+      fila.querySelector('[data-elegir]').textContent = secElegir === k ? '👆 Toque un fondo…' : 'Elegir…';
+    });
+  }
+  $('#secFondos')?.addEventListener('click', (e) => {
+    const fila = e.target.closest('[data-sec]'); if (!fila) return;
+    const k = fila.dataset.sec;
+    if (e.target.closest('[data-elegir]')) { secElegir = secElegir === k ? null : k; if (secElegir) toast(`Toque en la galería el fondo para ${SEC_NOMBRE[k]}`); pintarSecciones(); }
+    if (e.target.closest('[data-quitar]')) { guardarEstilo({ fondosSeccion: { [k]: null } }, true); }
+  });
+  $('#secOn')?.addEventListener('change', (e) => guardarEstilo({ fondosSeccion: { on: e.target.checked } }, true));
   window.Miniaturas?.hover($('#fondosGrid'), '.fondo');
   $('#btnFondoColor').addEventListener('click', () => guardarEstilo({ fondo: { tipo: 'color', valor: $('#fondoColor').value } }, true));
 
@@ -891,6 +990,7 @@
   document.addEventListener('keydown', (e) => {
     if (document.querySelector('dialog[open]')) return;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (!typing && window.PKX?.tecla?.(e)) { e.preventDefault(); return; } // karaoke: marcando los tiempos
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       const tab = store.get('tab', 'biblia');
@@ -928,7 +1028,9 @@
     $('#nowTxt').textContent = st.vivo ? st.vivo.texto.replace(/\[\[([\d-]+)\]\]\s*/g, '$1 ') : (window.I18N ? window.I18N.t('Nada en pantalla') : 'Nada en pantalla');
     if (!st.vivo) { liveIdx = -1; }
     marcar();
-    if (cambioEstilo) { pintarFormEstilo(st.estilo); if (FONDOS.length) marcarFondoActivo(); }
+    if (cambioEstilo) { pintarFormEstilo(st.estilo); if (FONDOS.length) marcarFondoActivo(); pintarSecciones(); }
+    // Otro equipo cambió las notas guardadas
+    if ((st.notasRev || 0) !== notasRev) { if (notasRev !== -1) api('/api/notas').then((n) => { NOTAS = n; pintarGuardados(); }).catch(() => {}); notasRev = st.notasRev || 0; }
     pintarMedia();
     window.PP?.alEstado?.(st);
     repartirEstado(st);
@@ -954,7 +1056,7 @@
     pintarLibros();
     abrirTab(store.get('tab', 'biblia'));
     conectar();
-    pintarOBS(); pintarGuardados();
+    pintarOBS(); cargarNotas();
     const fuentes = await api('/api/fuentes');
     const opts = [...fuentes, 'Segoe UI', 'Arial', 'Georgia', 'Times New Roman', 'Verdana', 'Trebuchet MS', 'Impact'].map((f) => `<option value="${esc(f)}" style="font-family:'${esc(f)}'">${esc(f)}</option>`).join('');
     $$('select.fuentes').forEach((s) => (s.innerHTML = opts));

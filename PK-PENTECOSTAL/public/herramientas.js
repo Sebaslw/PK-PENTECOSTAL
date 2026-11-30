@@ -49,12 +49,16 @@
     }
   });
 
-  // ================================================================ ¿Hay versión nueva?
+  // ================================================================ ¿Hay una actualización?
+  // PK-PENTECOSTAL se muestra sin número de versión: es siempre «PK-PENTECOSTAL» y recibe «actualizaciones del
+  // sistema». El número interno (package.json) solo aparece en el globito, para el soporte técnico.
   const btnV = $('#btnVersion');
   let info = null;
+  const compilacion = (v) => `Compilación ${v} · clic para buscar actualizaciones`;
   function pintarVersion() {
     if (!info) return;
-    btnV.textContent = info.hay ? `⬆ Nueva versión ${info.ultima}` : `v${info.actual}`;
+    btnV.textContent = info.hay ? '⬆ Hay una actualización' : '✔ Actualizado';
+    btnV.title = compilacion(info.actual);
     btnV.classList.toggle('nueva', !!info.hay);
   }
   async function revisar(forzar) {
@@ -71,17 +75,17 @@
     if (i.autoActualiza && /(^|\.)localhost$|^127\.0\.0\.1$/.test(location.hostname)) {
       pintarVersion();
       try { await api('/api/actualizacion/buscar', { method: 'POST' }); } catch (_) { /* nada */ }
-      return toast(i.hay ? `⬆ Descargando PK-PENTECOSTAL ${i.ultima}… le avisaremos cuando esté lista` : `Tiene la versión más reciente (${i.actual})`);
+      return toast(i.hay ? '⬆ Descargando la actualización de PK-PENTECOSTAL… le avisaremos cuando esté lista' : '✔ PK-PENTECOSTAL está al día');
     }
-    if (!i.hay) return toast(`Tiene la versión más reciente (${i.actual})`);
-    const r = await dialogo(`⬆ PK-PENTECOSTAL ${i.ultima} disponible`, `<p>Usted tiene la versión <b>${esc(i.actual)}</b>.</p>
+    if (!i.hay) return toast('✔ PK-PENTECOSTAL está al día');
+    const r = await dialogo('⬆ Hay una actualización de PK-PENTECOSTAL', `<p>Hay mejoras nuevas listas para descargar.</p>
       ${i.notas ? `<div class="hint" style="white-space:pre-wrap;max-height:40vh;overflow:auto">${esc(i.notas)}</div>` : ''}
-      <p class="hint">Para actualizar: descargue la versión nueva e <b>instálela encima</b>. No hace falta desinstalar: sus canciones, fondos y ajustes se conservan. Si quiere, haga antes un 💾 Respaldo.</p>`,
+      <p class="hint">Para actualizar: descargue PK-PENTECOSTAL de la página e <b>instálelo encima</b>. No hace falta desinstalar: sus canciones, fondos y ajustes se conservan. Si quiere, haga antes un 💾 Respaldo.</p>`,
       [['cancel', 'Después'], ['ok', 'Abrir página de descarga', 'primary']]);
     if (r === 'ok') window.open(i.url, '_blank', 'noopener');
   });
   // Una revisión silenciosa al día (solo en el computador, no en los celulares)
-  api('/api/info').then((i) => { btnV.textContent = 'v' + i.version; }).catch(() => {});
+  api('/api/info').then((i) => { if (!info) { btnV.textContent = '✔ PK-PENTECOSTAL'; btnV.title = compilacion(i.version); } }).catch(() => {});
   const hoy = new Date().toISOString().slice(0, 10);
   if (store.get('actRevisada') !== hoy && /(^|\.)localhost$|^127\.0\.0\.1$/.test(location.hostname)) {
     store.set('actRevisada', hoy);

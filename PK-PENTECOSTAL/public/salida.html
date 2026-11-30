@@ -63,6 +63,33 @@
   .txt .ng { white-space: nowrap; }
   /* Canciones: la línea larga pasa al renglón siguiente (ya se contó como dos al repartir la estrofa) */
   .txt.cancion .l { white-space: normal; text-wrap: balance; }
+
+  /* ---------- Presentaciones: la diapositiva entera, sin recortar, sobre negro ---------- */
+  .slide.pres { inset: 0; background: #000; transform: none; }
+  .slide.pres img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  /* ---------- Título del Salmo («Salmo de David…») ---------- */
+  .txt .encab { display: block; font-size: .42em; font-weight: 600; font-style: italic; letter-spacing: .01em; margin-bottom: .55em; opacity: .92; text-transform: none; }
+  /* ---------- Karaoke: barra de avance de la diapositiva ---------- */
+  #kbar { position: absolute; left: 10cqw; right: 10cqw; bottom: 3cqh; height: 1cqh; min-height: 4px; border-radius: 99px; background: rgba(255,255,255,.18); overflow: hidden; opacity: 0; transition: opacity .4s; z-index: 6; pointer-events: none; }
+  #kbar.on { opacity: 1; }
+  #kbar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #f5b301, #ffe08a); transition: width .2s linear; }
+  /* ---------- Ruleta / sorteo ---------- */
+  #ruleta { position: absolute; inset: 0; z-index: 8; opacity: 0; pointer-events: none; transition: opacity .6s; display: flex; align-items: center; justify-content: center; gap: 6cqw;
+    background: radial-gradient(ellipse at 30% 50%, #10285a 0%, #061430 55%, #020814 100%); font-family: 'Montserrat', 'Segoe UI', sans-serif; color: #fff; }
+  #ruleta.on { opacity: 1; }
+  body.con-ruleta #stage { opacity: 0; }
+  #ruleta .r-rueda { position: relative; width: 84cqh; height: 84cqh; flex: none; filter: drop-shadow(0 2cqh 5cqh rgba(0,0,0,.55)); }
+  #ruleta .r-rueda canvas { width: 100%; height: 100%; display: block; }
+  #ruleta .r-flecha { position: absolute; left: 50%; top: -2.2cqh; width: 0; height: 0; transform: translateX(-50%); border-left: 3.2cqh solid transparent; border-right: 3.2cqh solid transparent; border-top: 6.5cqh solid #fff; filter: drop-shadow(0 .6cqh .8cqh rgba(0,0,0,.6)); }
+  #ruleta .r-lado { width: min(44cqw, 120cqh); display: flex; flex-direction: column; gap: 3cqh; }
+  #ruleta .r-titulo { font-size: 8cqh; font-weight: 900; line-height: 1.05; letter-spacing: .01em; text-shadow: 0 .5cqh 2cqh rgba(0,0,0,.5); }
+  #ruleta .r-ganador { border-radius: 3cqh; padding: 3cqh 4cqh; background: linear-gradient(135deg, rgba(245,179,1,.95), rgba(255,224,138,.95)); color: #1a1200; transform: scale(.6); opacity: 0; transition: transform .6s cubic-bezier(.2,1.6,.4,1), opacity .4s; box-shadow: 0 2cqh 6cqh rgba(0,0,0,.45); }
+  #ruleta .r-ganador.on { transform: none; opacity: 1; }
+  #ruleta .r-ganador small { display: block; font-size: 3.4cqh; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+  #ruleta .r-ganador b { display: block; font-size: 9cqh; font-weight: 900; line-height: 1.05; word-break: break-word; }
+  #ruleta .r-estado { font-size: 3.6cqh; opacity: .75; font-weight: 600; }
+  #ruleta .r-lista { font-size: 3cqh; opacity: .7; line-height: 1.5; }
+  #ruleta canvas.r-confeti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -71,6 +98,8 @@
 <div id="dim"></div>
 <div id="media"></div>
 <div id="stage"></div>
+<div id="kbar"><i></i></div>
+<div id="ruleta"></div>
 <div id="negro"></div>
 </div>
 <script>
@@ -138,9 +167,20 @@
   }
 
   // ---------- Fondo (solo pantalla) ----------
-  function aplicarFondo(est) {
+  // Fondo distinto para cada sección (Estilo → fondosSeccion): al proyectar un versículo, una canción o un
+  // texto se usa el fondo de esa sección. Al limpiar la pantalla se queda el de la última sección usada.
+  let seccionFondo = null;
+  function fondoDe(est, vivo) {
+    const fs = est.fondosSeccion;
+    if (!fs || !fs.on) return est.fondo;
+    const k = vivo ? ({ biblia: 'biblia', cancion: 'cancion', texto: 'texto' })[vivo.tipo] : null;
+    if (k) seccionFondo = k;
+    const sel = seccionFondo && fs[seccionFondo];
+    return sel && sel.valor ? sel : est.fondo;
+  }
+  function aplicarFondo(est, vivo) {
     if (MODO !== 'pantalla' || SIN_FONDO) { bg.innerHTML = ''; dim.style.opacity = 0; return; }
-    const f = est.fondo || { tipo: 'color', valor: '#000' };
+    const f = fondoDe(est, vivo) || { tipo: 'color', valor: '#000' };
     const ajuste = ['llenar', 'estirar', 'completa'].includes(est.ajusteFondo) ? est.ajusteFondo : 'completa';
     const key = f.tipo + '|' + f.valor + '|' + ajuste;
     dim.style.opacity = f.tipo === 'color' ? 0 : (est.oscurecerFondo || 0) / 100;
@@ -215,7 +255,7 @@
     avisoSonido.textContent = /^en/.test((last && last.idioma) || '') ? '🔊 Click to turn on the sound' : '🔊 Clic aquí para activar el sonido';
     avisoSonido.style.cssText = 'position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:30;padding:12px 22px;border-radius:10px;background:rgba(0,0,0,.8);color:#fff;font:600 18px Segoe UI,sans-serif;cursor:pointer';
     document.body.appendChild(avisoSonido);
-    addEventListener('pointerdown', () => { sonidoBloqueado = false; if (avisoSonido) { avisoSonido.remove(); avisoSonido = null; } if (ultimaMedia) aplicarMedia(ultimaMedia); }, { once: true });
+    addEventListener('pointerdown', () => { sonidoBloqueado = false; if (avisoSonido) { avisoSonido.remove(); avisoSonido = null; } if (ultimaMedia) aplicarMedia(ultimaMedia); if (ultimaMus) aplicarMusica(ultimaMus); try { audioCtx && audioCtx.resume(); } catch (_) { /* nada */ } }, { once: true });
   }
   function reproducir(v) {
     const p = v.play();
@@ -258,6 +298,166 @@
   }
   // Revisión periódica del desfase (p. ej. si el video se trabó cargando)
   setInterval(() => { if (mediaVid && ultimaMedia && ultimaMedia.estado === 'play') aplicarMedia(ultimaMedia); }, 2000);
+
+  // ---------- Música de fondo (y pistas de karaoke) ----------
+  // Igual que el video con sonido: el servidor lleva el reloj y SOLO suena la salida de pantalla.
+  // Mientras suena un video con sonido, la música se silencia sola (sigue corriendo para no perder el lugar).
+  let musEl = null, musId = null, ultimaMus = null, kara = null;
+  const posMus = (m) => m.estado === 'play' ? m.pos + (Date.now() + relojDif - m.t) / 1000 : m.pos;
+  const avisoMus = (body) => fetch('/api/musica', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
+  function soltarAudio(a) { try { a.pause(); a.removeAttribute('src'); a.load(); } catch (_) { /* nada */ } }
+  function aplicarMusica(m) {
+    ultimaMus = m;
+    if (!SUENA || !m) { if (musEl) soltarAudio(musEl); musEl = null; musId = null; return; }
+    if (m.id !== musId) {
+      if (musEl) soltarAudio(musEl);
+      musId = m.id;
+      const a = new Audio(); a.preload = 'auto'; a.src = m.url;
+      const id = m.id;
+      a.addEventListener('ended', () => { if (musId === id) avisoMus({ accion: 'fin', id }); });
+      a.addEventListener('loadedmetadata', () => { if (musId === id && !(ultimaMus && ultimaMus.duracion) && Number.isFinite(a.duration)) avisoMus({ accion: 'duracion', id, duracion: a.duration }); aplicarMusica(ultimaMus); });
+      a.addEventListener('error', () => { if (musId === id) console.warn('PK-PENTECOSTAL: no se pudo reproducir', m.url); });
+      musEl = a;
+    }
+    const a = musEl;
+    let vol = Math.max(0, Math.min(1, (m.volumen ?? 80) / 100));
+    if (m.fade) vol *= Math.max(0, 1 - (Date.now() + relojDif - m.fade.t) / m.fade.dur);
+    a.volume = vol;
+    const tapado = !!(ultimaMedia && ultimaMedia.estado === 'play' && !ultimaMedia.silencio);
+    a.muted = tapado || sonidoBloqueado;
+    if (a.readyState >= 1) {
+      const esperado = posMus(m);
+      if (Math.abs(a.currentTime - esperado) > 0.8 && (!m.duracion || esperado < m.duracion - 0.3)) a.currentTime = Math.max(0, esperado);
+    }
+    if (m.estado === 'play') {
+      if (a.paused && !a.ended) {
+        const p = a.play();
+        if (p) p.catch((e) => { if (e && e.name === 'NotAllowedError') { a.muted = true; pedirClic(); a.play().catch(() => {}); } });
+      }
+    } else if (!a.paused) a.pause();
+  }
+  // Barra de avance del karaoke: cuánto falta para pasar a la siguiente diapositiva
+  const kbar = document.getElementById('kbar'), kbarI = kbar.firstElementChild;
+  function barraKaraoke() {
+    const m = ultimaMus, on = MODO === 'pantalla' && !!kara && !!m && !!m.karaoke && kara.a > kara.de;
+    kbar.classList.toggle('on', on);
+    if (!on) return;
+    const p = Math.max(0, Math.min(1, (posMus(m) - kara.de) / (kara.a - kara.de)));
+    kbarI.style.width = (p * 100).toFixed(1) + '%';
+  }
+  setInterval(() => { if (ultimaMus) { if (ultimaMus.fade || ultimaMus.estado === 'play') aplicarMusica(ultimaMus); barraKaraoke(); } }, 200);
+
+  // ---------- Ruleta / sorteo ----------
+  // El servidor elige el ganador; aquí solo se anima la rueda hasta él (igual en el proyector y los monitores).
+  // Sonidos (tic-tic y fanfarria) hechos con el navegador: suenan solo en la salida que suena.
+  const ruletaEl = document.getElementById('ruleta');
+  const COLR = ['#f5b301', '#1e88e5', '#e53935', '#43a047', '#8e24aa', '#fb8c00', '#00acc1', '#d81b60', '#3949ab', '#7cb342', '#6d4c41', '#00897b'];
+  let rul = null, rulKey = '', rulAng = 0, rulGiro = null, rulAnim = 0, rulFin = null, audioCtx = null, ultimoSeg = -1;
+  function tono(f, dur, vol = 0.2, tipo = 'triangle', cuando = 0) {
+    if (!SUENA || !rul || !rul.sonido) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = audioCtx.currentTime + cuando, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = tipo; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(audioCtx.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+    } catch (_) { /* sin audio */ }
+  }
+  const fanfarria = () => [[523.3, 0], [659.3, .12], [784, .24], [1046.5, .38]].forEach(([f, c]) => { tono(f, .9, .22, 'triangle', c); tono(f * 2, .5, .05, 'sine', c); });
+  function armarRuleta(r) {
+    ruletaEl.innerHTML = '<div class="r-rueda"><canvas width="1200" height="1200"></canvas><div class="r-flecha"></div></div>'
+      + '<div class="r-lado"><div class="r-titulo"></div><div class="r-estado"></div><div class="r-ganador"><small></small><b></b></div><div class="r-lista"></div></div>'
+      + '<canvas class="r-confeti"></canvas>';
+    ruletaEl.querySelector('.r-titulo').textContent = r.titulo || '';
+    dibujarRueda(rulAng);
+  }
+  function dibujarRueda(ang) {
+    const cv = ruletaEl.querySelector('.r-rueda canvas'); if (!cv || !rul) return;
+    const g = cv.getContext('2d'), n = rul.items.length, R = 580, C = 600, seg = Math.PI * 2 / n;
+    g.clearRect(0, 0, 1200, 1200);
+    g.save(); g.translate(C, C);
+    for (let i = 0; i < n; i++) {
+      const a0 = -Math.PI / 2 + ang + i * seg;
+      g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, a0, a0 + seg); g.closePath();
+      g.fillStyle = COLR[i % COLR.length] === COLR[0] && i === n - 1 && n % COLR.length === 1 ? COLR[5] : COLR[i % COLR.length];
+      g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke();
+      // El nombre va a lo largo de su casilla; en la mitad izquierda se gira para que nunca quede al revés
+      const medio = a0 + seg / 2, izquierda = Math.cos(medio) < -0.001;
+      g.save(); g.rotate(izquierda ? medio + Math.PI : medio);
+      const t = rul.items[i], tam = Math.max(18, Math.min(64, 900 / Math.max(6, n), 760 / Math.max(4, t.length)));
+      g.font = `800 ${tam}px Montserrat, 'Segoe UI', sans-serif`; g.fillStyle = '#fff'; g.textAlign = izquierda ? 'left' : 'right'; g.textBaseline = 'middle';
+      g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 6;
+      g.fillText(t.length > 26 ? t.slice(0, 25) + '…' : t, izquierda ? -(R - 34) : R - 34, 0, R - 130);
+      g.restore();
+    }
+    g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.lineWidth = 18; g.strokeStyle = '#fff'; g.stroke();
+    g.beginPath(); g.arc(0, 0, 92, 0, Math.PI * 2); g.fillStyle = '#04162e'; g.fill(); g.lineWidth = 10; g.strokeStyle = '#f5b301'; g.stroke();
+    g.font = "900 54px Montserrat, 'Segoe UI', sans-serif"; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PK', 0, 4);
+    g.restore();
+    // ¿Qué casilla está debajo de la flecha? (tic-tic al pasar de una a otra)
+    const bajo = Math.floor((((-ang) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / seg);
+    if (bajo !== ultimoSeg) { if (rulGiro && ultimoSeg >= 0) tono(1800, .05, .12, 'square'); ultimoSeg = bajo; }
+  }
+  function confeti() {
+    const cv = ruletaEl.querySelector('canvas.r-confeti'); if (!cv || !rul || !rul.confeti) return;
+    const W = cv.width = ruletaEl.clientWidth, H = cv.height = ruletaEl.clientHeight, g = cv.getContext('2d');
+    const P = Array.from({ length: 220 }, () => ({ x: W * (0.2 + Math.random() * 0.6), y: H * 0.45, vx: (Math.random() - .5) * W * .012, vy: -H * (0.012 + Math.random() * 0.02), r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3, c: COLR[Math.floor(Math.random() * COLR.length)], w: H * (.008 + Math.random() * .01) }));
+    const ini = performance.now();
+    const paso = (ahora) => {
+      const t = (ahora - ini) / 1000;
+      g.clearRect(0, 0, W, H);
+      for (const p of P) { p.vy += H * 0.0005; p.x += p.vx; p.y += p.vy; p.r += p.vr; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = Math.max(0, 1 - t / 4.5); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); g.restore(); }
+      if (t < 4.5 && cv.isConnected) requestAnimationFrame(paso); else g.clearRect(0, 0, W, H);
+    };
+    requestAnimationFrame(paso);
+  }
+  function pintarGanador(r, mostrar) {
+    const box = ruletaEl.querySelector('.r-ganador'); if (!box) return;
+    const en = /^en/.test((last && last.idioma) || '');
+    const g = r.ganadores[r.ganadores.length - 1];
+    box.querySelector('small').textContent = en ? 'Winner!' : '¡Ganador!';
+    box.querySelector('b').textContent = mostrar && g ? g.texto : '';
+    box.classList.toggle('on', !!(mostrar && g));
+    const previos = r.ganadores.slice(0, mostrar ? -1 : (rulGiro ? -1 : undefined)).slice(-5).reverse();
+    ruletaEl.querySelector('.r-lista').textContent = previos.length ? (en ? 'Before: ' : 'Antes: ') + previos.map((x) => x.texto).join(' · ') : '';
+    const quedan = r.sinRepetir ? r.items.length - new Set(r.ganadores.map((x) => x.i)).size : r.items.length;
+    ruletaEl.querySelector('.r-estado').textContent = rulGiro ? (en ? 'Spinning…' : 'Girando…') : `${r.items.length} ${en ? 'options' : 'opciones'}${r.sinRepetir ? ` · ${quedan} ${en ? 'left' : 'por salir'}` : ''}`;
+  }
+  function animarGiro() {
+    const G = rulGiro; if (!G) return;
+    const t = (Date.now() + relojDif - G.inicio) / G.dur;
+    if (t >= 1) {
+      rulAng = G.fin; rulGiro = null; dibujarRueda(rulAng); pintarGanador(rul, true);
+      if (rulFin !== G.id) { rulFin = G.id; if (Date.now() + relojDif - (G.inicio + G.dur) < 8000) { fanfarria(); confeti(); } }
+      return;
+    }
+    const k = t <= 0 ? 0 : 1 - Math.pow(1 - t, 4);
+    dibujarRueda(G.desde + (G.fin - G.desde) * k);
+    rulAnim = requestAnimationFrame(animarGiro);
+  }
+  function aplicarRuleta(r) {
+    const ver = MODO === 'pantalla' && !!r && r.visible && r.items && r.items.length >= 2;
+    ruletaEl.classList.toggle('on', ver);
+    document.body.classList.toggle('con-ruleta', ver);
+    if (!ver) { cancelAnimationFrame(rulAnim); rulGiro = null; return; }
+    rul = r;
+    const key = JSON.stringify([r.titulo, r.items]);
+    if (key !== rulKey) { rulKey = key; rulAng = 0; armarRuleta(r); }
+    const G = r.giro;
+    if (G && (!rulGiro || rulGiro.id !== G.id) && rulFin !== G.id) {
+      const seg = Math.PI * 2 / r.items.length, dosPi = Math.PI * 2;
+      const destino = -(G.i + G.dentro) * seg;
+      const delta = (((destino - rulAng) % dosPi) + dosPi) % dosPi;
+      rulGiro = { id: G.id, inicio: G.inicio, dur: G.dur, desde: rulAng, fin: rulAng + G.vueltas * dosPi + delta };
+      ruletaEl.querySelector('.r-ganador').classList.remove('on');
+      cancelAnimationFrame(rulAnim); animarGiro();
+    } else if (!rulGiro) {
+      if (G && rulFin === G.id) { rulAng = -(G.i + G.dentro) * (Math.PI * 2 / r.items.length); dibujarRueda(rulAng); }
+      else dibujarRueda(rulAng);
+    }
+    pintarGanador(r, !rulGiro && !!G && rulFin === G.id);
+    if (G && !rulGiro && rulFin !== G.id) { rulFin = G.id; pintarGanador(r, true); } // llegó tarde: muestra el resultado
+  }
 
   // ---------- Ajuste automático del tamaño de letra ----------
   function ajustar(txtEl, contenedor, maxPx, minPx = 14) {
@@ -337,6 +537,14 @@
   function construir(vivo, est) {
     const slide = document.createElement('div');
     const escala = (lienzo.clientHeight || innerHeight) / 1080;
+    if (vivo.imagen) { // diapositiva de una presentación: solo en pantalla completa
+      if (MODO !== 'pantalla') return null;
+      slide.className = 'slide full pres';
+      const im = document.createElement('img'); im.src = vivo.imagen; im.alt = '';
+      slide.appendChild(im); stage.appendChild(slide);
+      slide._fit = () => {};
+      return slide;
+    }
     if (MODO === 'pantalla') {
       slide.className = 'slide full';
       const box = document.createElement('div');
@@ -351,6 +559,11 @@
       const txt = document.createElement('div');
       txt.className = 'txt' + (vivo.tipo === 'cancion' ? ' cancion' : '');
       txt.innerHTML = formatear(vivo.texto);
+      if (vivo.encabezado && est.tituloSalmo !== false) {
+        const e = document.createElement('span');
+        e.className = 'encab'; e.style.color = est.refColor; e.textContent = vivo.encabezado;
+        txt.prepend(e);
+      }
       if (est.mostrarRef && vivo.ref) {
         const ref = document.createElement('div');
         ref.className = 'ref'; ref.style.color = est.refColor; ref.textContent = vivo.ref;
@@ -399,8 +612,9 @@
       setTimeout(() => old.remove(), dur + 50);
       current = null;
     }
-    if (!vivo || !vivo.texto) return;
+    if (!vivo || (!vivo.texto && !vivo.imagen)) return;
     const s = construir(vivo, est);
+    if (!s) return;
     s.style.transitionDuration = dur + 'ms';
     current = s;
     if (document.fonts && s._fam) {
@@ -416,8 +630,11 @@
     document.body.classList.toggle('negro', !!st.negro);
     document.body.classList.toggle('oculto', !!st.ocultarTexto);
     if (dimensionar(st.estilo)) ultimoId = Symbol(); // cambió la resolución: se vuelve a ajustar el texto
-    aplicarFondo(st.estilo);
+    aplicarFondo(st.estilo, st.vivo);
     aplicarMedia(st.media || null);
+    aplicarMusica(st.musica || null);
+    aplicarRuleta(st.ruleta || null);
+    kara = st.vivo && st.vivo.kara ? st.vivo.kara : null; barraKaraoke();
     const id = st.vivo ? st.vivo.id : null;
     const estKey = JSON.stringify(st.estilo);
     if (id !== ultimoId || estKey !== ultimoEstiloKey) {

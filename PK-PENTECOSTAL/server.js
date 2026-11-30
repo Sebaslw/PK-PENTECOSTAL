@@ -153,7 +153,7 @@ const urlProyector = () => (webActiva ? `http://proyector.${DOMINIO}${sufijoWeb(
 let almacenPendiente = null;
 const APP_NOMBRE = 'PK-PENTECOSTAL';
 // Desde el código fuente (.zip) se lee del package.json del proyecto, para que no se quede en una versión vieja
-const APP_VERSION = process.env.PK_VERSION || (() => { try { return require(path.join(__dirname, '..', 'package.json')).version; } catch (_) { return '2.1.0'; } })();
+const APP_VERSION = process.env.PK_VERSION || (() => { try { return require(path.join(__dirname, '..', 'package.json')).version; } catch (_) { return '2.2.0'; } })();
 const ABRIR = process.argv.includes('--abrir');
 
 if (parseInt(process.versions.node, 10) < 16) {
@@ -168,6 +168,7 @@ const MIME = {
   '.gif': 'image/gif', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.m4v': 'video/mp4', '.mov': 'video/mp4',
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf',
   '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4',
+  '.aac': 'audio/aac', '.flac': 'audio/flac', '.opus': 'audio/ogg', '.mjs': 'text/javascript; charset=utf-8', '.pdf': 'application/pdf',
 };
 const IMG_EXT = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
 const VID_EXT = ['.mp4', '.webm', '.m4v', '.mov'];
@@ -189,6 +190,10 @@ const DEFAULT_STYLE = {
   // Versión de los valores por defecto (para pasar a la letra grande las configuraciones guardadas)
   estiloVer: 2,
   refColor: '#ffffff', mostrarRef: true, oscurecerFondo: 15,
+  // Título del Salmo («Salmo de David…») encima del versículo 1
+  tituloSalmo: true,
+  // Fondo distinto para cada sección (Biblia, canciones, textos): cambia solo al proyectar
+  fondosSeccion: { on: false, biblia: null, cancion: null, texto: null },
   fondo: { tipo: 'imagen', valor: '/fondos/IMAGENES/Bokeh%20verde.png' },
   transicion: 400,
   // Tercio inferior para OBS
@@ -278,6 +283,12 @@ try {
     estilosVisor: saved.estilosVisor && typeof saved.estilosVisor === 'object' ? saved.estilosVisor : {},
     movil: saved.movil && /^[0-9a-f]{24}$/.test(saved.movil.clave) ? saved.movil : undefined,
     idioma: IDIOMAS.includes(saved.idioma) ? saved.idioma : 'es',
+    // Funciones nuevas (lib/extras.js): notas guardadas, música, ruleta y tiempos del karaoke
+    ...(Array.isArray(saved.notas) ? { notas: saved.notas } : {}),
+    ...(saved.musica && typeof saved.musica === 'object' ? { musica: saved.musica } : {}),
+    ...(saved.ruleta && typeof saved.ruleta === 'object' ? { ruleta: saved.ruleta } : {}),
+    ...(saved.karaoke && typeof saved.karaoke === 'object' ? { karaoke: saved.karaoke } : {}),
+    ...(saved.almacenMigrado ? { almacenMigrado: true } : {}),
   };
 } catch (_) { /* primera ejecución */ }
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -416,7 +427,8 @@ function visor(n) {
 function vista(n) {
   if (n === 1) return { ...state, visor: 1, ahora: Date.now() };
   const v = visor(n);
-  return { ...state, vivo: v.vivo, negro: v.negro, ocultarTexto: v.ocultarTexto, media: v.media, estilo: v.estilo, visor: n, ahora: Date.now() };
+  // Música y ruleta suenan y se ven solo en el visor 1 (si no, con dos proyectores sonaría doble)
+  return { ...state, musica: null, ruleta: { ...state.ruleta, visible: false }, vivo: v.vivo, negro: v.negro, ocultarTexto: v.ocultarTexto, media: v.media, estilo: v.estilo, visor: n, ahora: Date.now() };
 }
 
 const clients = new Set();
@@ -830,7 +842,8 @@ function stingersDeFabrica() {
   const txt = (id, text, y, size, color, anim) => ({ id, type: 'text', x: 50, y, opacity: 100, in: 'abajo', out: 'fade', text, font: 'Montserrat', size, color, bold: true, upper: true, shadow: true, textAnim: anim });
   const logo = (y, w) => ({ id: 'logo', type: 'image', src: '/logo-ipuc.webp', x: 50, y, w, opacity: 100, in: 'zoom', out: 'zoom', role: 'logo' });
   const base = (id, name, style, color1, color2, effects, inTime = 800, outTime = 700) => ({
-    id, name, mode: 'hold', style, color1, color2, inTime, outTime, logo: '/logo-ipuc.webp', soundIn: null, soundOut: null, effects,
+    id, name, mode: 'hold', style, color1, color2, inTime, outTime, logo: '/logo-ipuc.webp', effects,
+    soundIn: null, soundOut: null,
     elements: [logo(42, 22), txt('t1', 'IPUC NATANIA 6° ETAPA', 76, 54, '#ffffff', 'letras'), txt('t2', 'Zona Especial Misionera', 83, 30, '#f2dc9b', 'maquina')],
   });
   return [
@@ -1293,6 +1306,10 @@ async function rutasOverlays(req, res, p, url) {
   return false;
 }
 
+// ---------------------------------------------------------------- Funciones nuevas (lib/extras.js)
+// Presentaciones, música de fondo, karaoke, ruleta, chat entre operadores, notas y títulos de los Salmos
+const EXTRAS = require('./lib/extras')({ state, config, saveConfig, broadcast, readBody, sendJSON, serveFile, safeJoin, BSPK, RES_ROOT, APP_DIR, OBS_LIB, clients });
+
 // ---------------------------------------------------------------- Rutas
 // ¿El nombre con que se llamó al programa es de este equipo o de la red local? (evita "DNS rebinding":
 // una página de internet que se hace pasar por localhost para leer la clave de los celulares)
@@ -1389,6 +1406,12 @@ async function handle(req, res) {
     if (b.vivo === null) v.vivo = null;
     else if (b.vivo) {
       v.vivo = { tipo: String(b.vivo.tipo || 'texto'), titulo: String(b.vivo.titulo || ''), texto: String(b.vivo.texto || ''), ref: String(b.vivo.ref || ''), id: Date.now() };
+      // Diapositiva de una presentación (imagen a pantalla completa)
+      if (b.vivo.imagen && /^\/presentaciones\/[a-z0-9]{6,30}\/[^/?#]+$/.test(String(b.vivo.imagen))) v.vivo.imagen = String(b.vivo.imagen);
+      // Título del Salmo («Salmo de David…»)
+      if (b.vivo.encabezado) v.vivo.encabezado = String(b.vivo.encabezado).slice(0, 300);
+      // Karaoke: tramo de la pista que corresponde a esta diapositiva (barra de avance en el proyector)
+      if (b.vivo.kara && Number.isFinite(+b.vivo.kara.de) && Number.isFinite(+b.vivo.kara.a)) v.vivo.kara = { de: +b.vivo.kara.de, a: +b.vivo.kara.a };
       // Textos de todas las diapositivas de la canción / versículos del capítulo: la salida calcula con ellos
       // UN solo tamaño de letra, así todas se ven iguales
       if (Array.isArray(b.vivo.grupo)) v.vivo.grupo = b.vivo.grupo.slice(0, 400).map((x) => String(x).slice(0, 4000));
@@ -1621,6 +1644,7 @@ async function handle(req, res) {
     fs.writeFileSync(dest + '.tmp', buf); fs.renameSync(dest + '.tmp', dest);
     return sendJSON(res, { ok: true, mini: '/miniatura/' + b.clave + '.jpg' });
   }
+  { const r = await EXTRAS.rutas(req, res, p, url, equipo); if (r !== false) return; }
   if (/^\/api\/(laterales|cuenta|bspk\/|actualizacion)/.test(p)) { const r = await rutasIdeas(req, res, p, url, equipo); if (r !== false) return; }
   if (p.startsWith('/api/overlays')) { const r = await rutasOverlays(req, res, p, url); if (r !== false) return; }
   if (p.startsWith('/api/stinger')) { const r = await rutasStinger(req, res, p, url, equipo); if (r !== false) return; }

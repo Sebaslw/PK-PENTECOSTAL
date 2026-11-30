@@ -1,7 +1,7 @@
 {
   "name": "pk-pentecostal",
   "productName": "PK-PENTECOSTAL",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Biblia y canciones en vivo para proyector, OBS y celulares",
   "author": "Sebastian Lopez · IPUC Natania 6° Etapa",
   "homepage": "https://sebaslw.github.io/pk-pentecostal.io/",
@@ -101,11 +101,11 @@
       "identity": "-",
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
-      "artifactName": "PK-PENTECOSTAL-${version}-mac.${ext}"
+      "artifactName": "PK-PENTECOSTAL-mac.${ext}"
     },
     "dmg": {
-      "title": "PK-PENTECOSTAL ${version}",
-      "artifactName": "PK-PENTECOSTAL-${version}-mac.${ext}"
+      "title": "PK-PENTECOSTAL",
+      "artifactName": "PK-PENTECOSTAL-mac.${ext}"
     },
     "linux": {
       "icon": "PK-PENTECOSTAL/public/icono-512.png",
@@ -117,7 +117,7 @@
         "AppImage",
         "deb"
       ],
-      "artifactName": "PK-PENTECOSTAL-${version}-linux-${arch}.${ext}"
+      "artifactName": "PK-PENTECOSTAL-linux-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -131,11 +131,11 @@
       "uninstallerIcon": "PK-PENTECOSTAL/pk-pentecostal.ico",
       "uninstallDisplayName": "PK-PENTECOSTAL",
       "language": "3082",
-      "artifactName": "PK-PENTECOSTAL-Instalador-${version}.${ext}"
+      "artifactName": "PK-PENTECOSTAL-Instalador.${ext}"
     },
     "portable": {
-      "artifactName": "PK-PENTECOSTAL-Portable-${version}.${ext}",
-      "unpackDirName": "PK-PENTECOSTAL-${version}"
+      "artifactName": "PK-PENTECOSTAL-Portable.${ext}",
+      "unpackDirName": "PK-PENTECOSTAL"
     },
     "publish": [
       {

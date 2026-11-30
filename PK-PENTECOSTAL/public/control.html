@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="/control.css">
 <link rel="stylesheet" href="/obs/obs.css">
 <link rel="stylesheet" href="/movil.css">
+<link rel="stylesheet" href="/extras.css">
 <script src="/migrar.js"></script>
 <script src="/clave.js"></script>
 <script src="/visor.js"></script>
@@ -46,17 +47,17 @@
 <header class="top">
   <div class="brand"><img class="logo-img" src="/logo-pk.webp" alt="PK-PENTECOSTAL" height="34"><span>PK-<b>PENTECOSTAL</b></span></div>
   <nav class="tabs" id="tabs">
-    <button data-tab="biblia" class="active">📖 Biblia</button>
-    <button data-tab="canciones">🎵 Canciones</button>
-    <button data-tab="texto">✏️ Texto / Anuncios</button>
-    <button data-tab="fondos">🖼️ Fondos</button>
-    <button data-tab="videos">🎬 Videos</button>
-    <button data-tab="estilo">🎨 Estilo</button>
-    <button data-tab="obs">📡 OBS</button>
-    <button data-tab="idiomas">🌐 Idiomas</button>
+    <button data-tab="biblia" class="active" title="Biblia">📖 <span class="tl">Biblia</span></button>
+    <button data-tab="canciones" title="Canciones">🎵 <span class="tl">Canciones</span></button>
+    <button data-tab="texto" title="Texto / Notas">✏️ <span class="tl">Texto / Notas</span></button>
+    <button data-tab="fondos" title="Fondos">🖼️ <span class="tl">Fondos</span></button>
+    <button data-tab="videos" title="Videos con sonido">🎬 <span class="tl">Videos</span></button>
+    <button data-tab="estilo" title="Estilo">🎨 <span class="tl">Estilo</span></button>
+    <button data-tab="obs" title="OBS">📡 <span class="tl">OBS</span></button>
+    <button data-tab="idiomas" title="Idiomas">🌐 <span class="tl">Idiomas</span></button>
   </nav>
   <div class="live-ctrl">
-    <button id="btnMovil" title="Conectar un celular con código QR">📱 Celular</button>
+    <button id="btnMovil" title="Conectar un celular con código QR">📱 <span class="tl">Celular</span></button>
     <button id="btnOcultar" title="Ocultar texto (H)">Ocultar texto <kbd>H</kbd></button>
     <button id="btnNegro" title="Pantalla negra (B)">Negro <kbd>B</kbd></button>
     <button id="btnLimpiar" class="danger" title="Quitar del aire (Esc)">Limpiar <kbd>Esc</kbd></button>
@@ -112,9 +113,10 @@
       <textarea id="txtCuerpo" rows="10" placeholder="Escriba aquí…"></textarea>
       <div class="row">
         <button id="btnTxtCargar" class="grow">Cargar diapositivas</button>
-        <button id="btnTxtGuardar">Guardar</button>
+        <button id="btnTxtGuardar">💾 Guardar nota</button>
+        <button id="btnTxtNueva" title="Escribir una nota nueva">＋ Nueva</button>
       </div>
-      <label>Guardados</label>
+      <label>📝 Notas guardadas <small>(orden del culto, avisos, predicación… se ven también en los celulares)</small></label>
       <div class="scroll" id="txtGuardados"></div>
     </div>
 
@@ -141,6 +143,14 @@
       <div id="fondoProg" class="fondo-prog hidden"><div class="barra"><i></i></div><span></span></div>
       <p class="hint">Imágenes (.jpg .png .webp .gif) o videos (.mp4 .webm). Se guardan solos en <b>⭐ Mis fondos</b> y siguen ahí cada vez que abra el programa. También puede arrastrarlos a la galería.</p>
       <p class="hint">🔇 Los videos de fondo van sin sonido. Para un video <b>con sonido</b> (informe misionero, testimonio…) use la pestaña <b>🎬 Videos</b>.</p>
+      <!-- Fondo distinto para cada sección: cambia solo al proyectar un versículo, una canción o un texto -->
+      <details class="sec-fondos" id="secFondos">
+        <summary><label class="chk" onclick="event.stopPropagation()"><input type="checkbox" id="secOn"> Fondo distinto para cada sección</label></summary>
+        <div class="sec-fila" data-sec="biblia"><span class="sec-mini"></span><span class="sec-txt"><b>📖 Biblia</b><small class="sec-nom"></small></span><button type="button" data-elegir>Elegir…</button><button type="button" data-quitar title="Usar el fondo general">✕</button></div>
+        <div class="sec-fila" data-sec="cancion"><span class="sec-mini"></span><span class="sec-txt"><b>🎵 Canciones</b><small class="sec-nom"></small></span><button type="button" data-elegir>Elegir…</button><button type="button" data-quitar title="Usar el fondo general">✕</button></div>
+        <div class="sec-fila" data-sec="texto"><span class="sec-mini"></span><span class="sec-txt"><b>✏️ Textos y notas</b><small class="sec-nom"></small></span><button type="button" data-elegir>Elegir…</button><button type="button" data-quitar title="Usar el fondo general">✕</button></div>
+        <p class="hint">Pulse <b>Elegir…</b> y toque el fondo en la galería. Al proyectar un versículo, una canción o un texto, el fondo cambia solo. Lo que no tenga fondo propio usa el fondo general.</p>
+      </details>
       <div class="scroll grid-fondos" id="fondosGrid"></div>
     </div>
 
@@ -226,6 +236,7 @@
           <label><input type="checkbox" data-k="mayusculas"> MAYÚSCULAS</label>
           <label><input type="checkbox" data-k="mostrarRef"> Mostrar referencia</label>
           <label title="Los versículos de un capítulo se proyectan con el mismo tamaño de letra"><input type="checkbox" data-k="tamUniforme"> Mismo tamaño de letra</label>
+          <label title="«Salmo de David…» encima del versículo 1 al proyectar un Salmo (RV1960, NVI y NTV)"><input type="checkbox" data-k="tituloSalmo"> Título de los Salmos</label>
         </div>
         <div class="f"><label title="Una estrofa más larga se reparte en varias diapositivas para que todas las canciones salgan del mismo tamaño">Líneas por diapositiva <output></output></label><input type="range" min="2" max="12" data-k="lineasMax"></div>
         <div class="f"><label title="Define el tamaño de la letra de las canciones: menos letras por renglón = letra más grande (una línea más larga pasa al renglón siguiente)">Letras por renglón <output></output></label><input type="range" min="14" max="42" data-k="letrasRenglon"></div>
@@ -804,7 +815,7 @@
 <footer class="creditos">
   <span class="cr-autor"><img src="/icono-64.png" alt="" width="18" height="18"> Hecho por Sebastian Lopez · IPUC Natania 6° Etapa</span>
   <span class="cr-zona">Zona Especial Misionera – Archipiélago de San Andrés, Providencia y Santa Catalina</span>
-  <span class="cr-herr"><button id="btnRespaldo" title="Exportar o importar todos sus ajustes (carpeta BSPK y stingers)">💾 Respaldo</button><button id="btnVersion" title="Buscar una versión nueva en GitHub">v…</button></span>
+  <span class="cr-herr"><button id="btnRespaldo" title="Exportar o importar todos sus ajustes (carpeta BSPK y stingers)">💾 Respaldo</button><button id="btnVersion" title="Buscar actualizaciones del sistema">✔ PK-PENTECOSTAL</button></span>
   <span class="cr-verso">«Por toda la tierra salió su voz, y hasta el extremo del mundo sus palabras.» <b>Salmos 19:4</b></span>
 </footer>
 
@@ -820,6 +831,7 @@
 <script src="/obs/cuenta.js"></script>
 <script src="/obs/overlays.js"></script>
 <script src="/herramientas.js"></script>
+<script src="/extras.js"></script>
 <script src="/qrcode.js"></script>
 <script src="/movil.js"></script>
 </body>

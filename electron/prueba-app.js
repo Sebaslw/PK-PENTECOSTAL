@@ -56,6 +56,12 @@ const get = async (port, p) => { const r = await fetch(`http://127.0.0.1:${port}
     ok(fondos.code === 200 && fondos.text.length > 100, 'Fondos disponibles');
     const panel = await get(port, '/?quedarse=1');
     ok(panel.code === 200 && /PK-PENTECOSTAL/.test(panel.text), 'El panel se sirve');
+    // Funciones de la actualización de noviembre 2026: sus archivos vienen dentro del programa compilado
+    ok(/id="secFondos"/.test(panel.text) && /btnTxtNueva/.test(panel.text), 'El panel trae notas guardadas y fondo por sección');
+    const notas = await get(port, '/api/notas');
+    ok(notas.code === 200 && /Orden del culto/.test(notas.text), 'Notas guardadas de fábrica');
+    const sal = await get(port, '/api/salmos-titulos?v=RV1960');
+    ok(sal.code === 200 && /Salmo de David/.test(sal.text), 'Títulos de los Salmos incluidos');
     const log = path.join(datos, 'BSPK', 'logs', 'escritorio.log');
     ok(fs.existsSync(log), 'La app de escritorio escribió su registro');
     if (fs.existsSync(log)) console.log('    · ' + fs.readFileSync(log, 'utf8').split('\n').filter((l) => /Inicio|\[act\]|listo/.test(l)).slice(0, 4).join('\n    · '));

@@ -4,7 +4,7 @@
 
 <br/>
 
-![Versión](https://img.shields.io/badge/versión-2.1.0-f59e0b?style=for-the-badge)
+![Actualizado](https://img.shields.io/badge/actualizado-29_nov_2026-f59e0b?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%C2%B7%2011%20(64%20bits)-0078D4?style=for-the-badge&logo=windows&logoColor=white)
 ![Sin Node.js](https://img.shields.io/badge/no%20necesita-Node.js-339933?style=for-the-badge&logo=electron&logoColor=white)
 ![OBS Studio](https://img.shields.io/badge/OBS_Studio-28%2B-302E31?style=for-the-badge&logo=obsstudio&logoColor=white)
@@ -91,6 +91,7 @@ Todo corre en **un solo computador**, se maneja desde el **navegador** y **no ne
 - Botón **Proyectar**: abre sola la ventana en la 2ª pantalla a pantalla completa.
 - Fondos de **imagen o video**. Botón **➕ Añadir fondo** (o arrastrar y soltar): se guardan solos en **⭐ Mis fondos** y siguen ahí cada vez que abre el programa. **La galería se ve completa apenas abre el programa**: cada fondo trae su miniatura lista.
 - 🎬 **Videos con sonido** (nuevo en 2.1.0): el informe misionero, un testimonio o un anuncio se proyectan **con su audio** desde la pestaña **🎬 Videos**, con pausa, barra para ir a cualquier parte, volumen y repetir. Suena solo el proyector (el monitor del panel va en silencio).
+- 🖼️ **Fondo distinto para cada sección** (Biblia, canciones, textos) y 📖 **título de los Salmos** encima del versículo 1.
 - **Mismo tamaño de letra** en todas las diapositivas de una canción (y en los versículos de un capítulo): nada de estrofas gigantes y otras diminutas.
 - Estilo a su gusto: fuente, tamaño, sombra, contorno, mayúsculas, alineación y transiciones.
 - **Pantalla negra**, **ocultar texto** y **limpiar** con una tecla.
@@ -249,8 +250,8 @@ Descargue desde la **[página web](https://sebaslw.github.io/pk-pentecostal.io/)
 
 | Archivo | Para qué |
 |---|---|
-| **`PK-PENTECOSTAL-Instalador-2.1.0.exe`** | Doble clic → *Siguiente*. Crea el acceso directo en el **Escritorio** y en el **menú Inicio**. Se desinstala desde *Configuración → Aplicaciones*. |
-| **`PK-PENTECOSTAL-Portable-2.1.0.exe`** | No se instala: doble clic y listo. Ideal para una memoria USB. |
+| **`PK-PENTECOSTAL-Instalador.exe`** | Doble clic → *Siguiente*. Crea el acceso directo en el **Escritorio** y en el **menú Inicio**. Se desinstala desde *Configuración → Aplicaciones*. |
+| **`PK-PENTECOSTAL-Portable.exe`** | No se instala: doble clic y listo. Ideal para una memoria USB. |
 
 **No necesita Node.js** ni ningún otro programa. Al abrirlo:
 
@@ -317,7 +318,7 @@ npm install          # Electron y electron-builder (solo para compilar)
 npm start            # abre la app de escritorio
 npm run probar       # pruebas del servidor (primer inicio, puertos, instancias)
 npm run miniaturas   # crea las miniaturas de fondos/ (fondos-miniaturas/) — también lo hace npm run dist
-npm run dist         # crea dist/PK-PENTECOSTAL-Instalador-x.y.z.exe y dist/PK-PENTECOSTAL-Portable-x.y.z.exe
+npm run dist         # crea dist/PK-PENTECOSTAL-Instalador.exe y dist/PK-PENTECOSTAL-Portable.exe
 powershell -ExecutionPolicy Bypass -File web\crear-zip.ps1   # .zip del código fuente + datos de la página web
 ```
 

@@ -1,8 +1,8 @@
 window.PK_DESCARGA = {
-  version: '2.1.0',
-  fecha: '2026-11-28',
-  instalador: { nombre: 'PK-PENTECOSTAL-Instalador-2.1.0.exe', url: 'https://github.com/Sebaslw/PK-PENTECOSTAL/releases/download/v2.1.0/PK-PENTECOSTAL-Instalador-2.1.0.exe', tamanoMB: 234.4, sha256: 'b126a9097734f64b4562f806df18943eaa20b38ac600ce2c43498a262632e74e' },
-  portable: { nombre: 'PK-PENTECOSTAL-Portable-2.1.0.exe', url: 'https://github.com/Sebaslw/PK-PENTECOSTAL/releases/download/v2.1.0/PK-PENTECOSTAL-Portable-2.1.0.exe', tamanoMB: 222.6, sha256: '2e64e411706675ac197ddd4284692c2b82f1223f59fb7e51c197d9f67babb8c7' },
-  zip: { nombre: 'PK-PENTECOSTAL-2.1.0-codigo-fuente.zip', url: 'https://github.com/Sebaslw/PK-PENTECOSTAL/releases/download/v2.1.0/PK-PENTECOSTAL-2.1.0-codigo-fuente.zip', tamanoMB: 259.8, sha256: 'd1acf31ff4ad896c334b334d64fdc47255c40b83c65a31b15059d352e5de5bce' },
-  archivosZip: 337
+  version: '2.2.0',
+  fecha: '2026-11-29',
+  instalador: { nombre: 'PK-PENTECOSTAL-Instalador.exe', url: 'https://github.com/Sebaslw/PK-PENTECOSTAL/releases/latest/download/PK-PENTECOSTAL-Instalador.exe', tamanoMB: 234.9, sha256: 'e8dac3983fa42edc7a2796dbb7f7acdcb6bf45fa541e6b37e29a1971fdb84d07' },
+  portable: { nombre: 'PK-PENTECOSTAL-Portable.exe', url: 'https://github.com/Sebaslw/PK-PENTECOSTAL/releases/latest/download/PK-PENTECOSTAL-Portable.exe', tamanoMB: 223.2, sha256: '77a93d0ff1f4195f615d1c515a42f9e036cb4235893f1290096fdb45951215c4' },
+  zip: { nombre: 'PK-PENTECOSTAL-codigo-fuente.zip', url: 'https://github.com/Sebaslw/PK-PENTECOSTAL/releases/latest/download/PK-PENTECOSTAL-codigo-fuente.zip', tamanoMB: 260.9, sha256: 'b0f0ec2e33b5d0dc801ba0597cc8624a8eee8750cf0504565e1555423c35c91c' },
+  archivosZip: 342
 };

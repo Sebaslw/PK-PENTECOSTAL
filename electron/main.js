@@ -200,11 +200,11 @@ function iniciarActualizaciones() {
   autoUpdater.on('update-available', (i) => {
     actEstado = 'descargando'; actInfo = i;
     log('[act] versión nueva disponible', i.version);
-    notificar(`⬆ Hay una nueva actualización: ${NOMBRE} ${i.version}`, 'Se está descargando en segundo plano. Puede seguir usando el programa con normalidad.');
+    notificar(`⬆ Hay una actualización del sistema para ${NOMBRE}`, 'Se está descargando en segundo plano. Puede seguir usando el programa con normalidad.');
   });
   autoUpdater.on('update-not-available', () => {
     actEstado = 'nada';
-    if (actManual) dialog.showMessageBox(ventana, { type: 'info', title: NOMBRE, icon: ICONO, message: `Tiene la versión más reciente (${app.getVersion()})`, detail: 'PK-PENTECOSTAL busca actualizaciones solo cada vez que se abre.' });
+    if (actManual) dialog.showMessageBox(ventana, { type: 'info', title: NOMBRE, icon: ICONO, message: `✔ ${NOMBRE} está al día`, detail: 'PK-PENTECOSTAL busca actualizaciones solo cada vez que se abre.' });
     actManual = false;
   });
   autoUpdater.on('download-progress', (p) => { try { if (ventana) ventana.setProgressBar(Math.max(0.01, p.percent / 100)); } catch (_) { /* nada */ } });
@@ -227,14 +227,14 @@ function iniciarActualizaciones() {
 
 function buscarActualizacion(manual) {
   if (!autoUpdater) {
-    if (manual) dialog.showMessageBox(ventana, { type: 'info', title: NOMBRE, icon: ICONO, message: PORTABLE ? 'La versión portable no se actualiza sola' : ES_MAC ? 'En Mac la actualización se descarga desde la página' : 'Actualización automática no disponible',
-      detail: 'Descargue la versión nueva de https://sebaslw.github.io/pk-pentecostal.io/\nSus datos se conservan.', buttons: ['Abrir la página', 'Cerrar'] })
+    if (manual) dialog.showMessageBox(ventana, { type: 'info', title: NOMBRE, icon: ICONO, message: PORTABLE ? 'PK-PENTECOSTAL Portable no se actualiza solo' : ES_MAC ? 'En Mac la actualización se descarga desde la página' : 'Actualización automática no disponible',
+      detail: 'Descargue PK-PENTECOSTAL de https://sebaslw.github.io/pk-pentecostal.io/\nSus datos se conservan.', buttons: ['Abrir la página', 'Cerrar'] })
       .then((r) => { if (r.response === 0) shell.openExternal('https://sebaslw.github.io/pk-pentecostal.io/'); });
     return;
   }
   if (actEstado === 'lista') { if (manual) preguntarInstalar(actInfo); return; }
   if (actEstado === 'descargando' || actEstado === 'buscando') {
-    if (manual) dialog.showMessageBox(ventana, { type: 'info', title: NOMBRE, icon: ICONO, message: actInfo ? `Descargando ${NOMBRE} ${actInfo.version}…` : 'Buscando actualizaciones…', detail: 'Le avisaremos cuando esté lista para instalar.' });
+    if (manual) dialog.showMessageBox(ventana, { type: 'info', title: NOMBRE, icon: ICONO, message: actInfo ? `Descargando la actualización de ${NOMBRE}…` : 'Buscando actualizaciones…', detail: 'Le avisaremos cuando esté lista para instalar.' });
     return;
   }
   actManual = !!manual; actEstado = 'buscando';
@@ -243,16 +243,16 @@ function buscarActualizacion(manual) {
 }
 
 async function preguntarInstalar(i) {
-  notificar(`✅ ¡Tenemos ajustes nuevos! (${NOMBRE} ${i.version})`, `Dale en «Reiniciar ${NOMBRE}» para tenerlos. Sus canciones, fondos y ajustes se conservan.`);
+  notificar('✅ ¡Tenemos ajustes nuevos!', `Dale en «Reiniciar ${NOMBRE}» para tenerlos. Sus canciones, fondos y ajustes se conservan.`);
   if (PRUEBA_ACT || preguntando) return;
   preguntando = true;
   try {
     const r = await dialog.showMessageBox(ventana, {
       type: 'info', title: NOMBRE, icon: ICONO, noLink: true,
-      message: `✅ ¡Tenemos ajustes nuevos! (${NOMBRE} ${i.version})`,
+      message: '✅ ¡Tenemos ajustes nuevos!',
       detail: `Dale en «Reiniciar ${NOMBRE}» para tenerlos: el programa se cierra unos segundos, se actualiza y se vuelve a abrir solo.\n\n` +
         'Se instala ENCIMA, sin desinstalar nada: sus canciones, fondos, ajustes y claves de los celulares se conservan.\n' +
-        `Usted tiene la versión ${app.getVersion()}; la nueva ya se descargó y se verificó.\n\n` +
+        'La actualización ya se descargó y se verificó.\n\n' +
         (ES_DEB ? 'Linux le pedirá su contraseña para instalarla.\n\n' : '') +
         '«Más tarde»: si está en pleno culto, se actualizará cuando cierre el programa.' + novedades(i),
       buttons: [`Reiniciar ${NOMBRE}`, 'Más tarde (al cerrar)'], defaultId: 0, cancelId: 1,
@@ -286,11 +286,11 @@ function avisoSiSeActualizo() {
   try { fs.writeFileSync(VERSION_FILE, JSON.stringify({ version: ahora, fecha: new Date().toISOString() })); } catch (e) { log('[act] version.json', e); }
   if (!antes || antes === ahora || (antes !== 'anterior' && compararVersiones(ahora, antes) <= 0)) return;
   log('[act] actualizado', antes, '→', ahora);
-  notificar(`✅ ${NOMBRE} se actualizó a la versión ${ahora}`, 'Sus canciones, fondos y ajustes se conservaron.');
+  notificar(`✅ ${NOMBRE} se actualizó`, 'Sus canciones, fondos y ajustes se conservaron.');
   if (PRUEBA_ACT) return;
   dialog.showMessageBox(ventana, { type: 'info', title: NOMBRE, icon: ICONO, noLink: true,
     message: `✅ ¡${NOMBRE} se actualizó!`,
-    detail: `${antes === 'anterior' ? '' : `Versión anterior: ${antes}\n`}Versión nueva: ${ahora}\n\nSus canciones, fondos, ajustes y claves de los celulares se conservaron.\n\nDesde ahora el programa se actualiza solo: cuando haya una versión nueva le llegará un aviso.`,
+    detail: 'Ya tiene las mejoras nuevas.\n\nSus canciones, fondos, ajustes y claves de los celulares se conservaron.\n\nEl programa se actualiza solo: cuando haya mejoras nuevas le llegará un aviso.',
     buttons: ['¡Listo!', 'Ver novedades'], defaultId: 0, cancelId: 0,
   }).then((r) => { if (r.response === 1) shell.openExternal(`https://github.com/Sebaslw/PK-PENTECOSTAL/releases/tag/v${ahora}`); });
 }
@@ -460,5 +460,5 @@ function menu() {
   ]);
 }
 function acercaDe() {
-  dialog.showMessageBox(ventana, { type: 'info', title: NOMBRE, icon: ICONO, message: `${NOMBRE} ${app.getVersion()}`, detail: 'Biblia y canciones en vivo para proyector, OBS y celulares.\n\nHecho por Sebastian Lopez · IPUC Natania 6° Etapa\nZona Especial Misionera – Archipiélago de San Andrés, Providencia y Santa Catalina\n\n«Por toda la tierra salió su voz, y hasta el extremo del mundo sus palabras.» Salmos 19:4\n\nDatos: ' + DATOS });
+  dialog.showMessageBox(ventana, { type: 'info', title: NOMBRE, icon: ICONO, message: NOMBRE, detail: 'Biblia y canciones en vivo para proyector, OBS y celulares.\nSe mantiene al día con actualizaciones del sistema (compilación ' + app.getVersion() + ').\n\nHecho por Sebastian Lopez · IPUC Natania 6° Etapa\nZona Especial Misionera – Archipiélago de San Andrés, Providencia y Santa Catalina\n\n«Por toda la tierra salió su voz, y hasta el extremo del mundo sus palabras.» Salmos 19:4\n\nDatos: ' + DATOS });
 }

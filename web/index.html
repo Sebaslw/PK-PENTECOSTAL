@@ -206,7 +206,7 @@ footer b{color:var(--texto)}
 <section class="portada" id="inicio">
   <div class="contenedor">
     <div>
-      <span class="etiqueta">Software gratuito para iglesias · v<span data-version>2.1.0</span></span>
+      <span class="etiqueta">Software gratuito para iglesias · actualizado el <span data-fecha>29/11/2026</span></span>
       <h1>La Palabra y la alabanza, <span>en todas las pantallas</span></h1>
       <p class="lead">Proyecte versículos de la Biblia, letras de canciones y rótulos con nombres en el proyector de la iglesia y en la transmisión en vivo con OBS Studio, desde un solo panel y con el celular como control remoto.</p>
       <div class="insignias">
@@ -284,7 +284,11 @@ footer b{color:var(--texto)}
         <li>Interfaz en Español latino, English US y English UK.</li>
         <li>Cada Biblia en español tiene su <b>pareja en inglés</b>.</li>
         <li>Canciones traducidas y traductor con IA que funciona <b>sin internet</b>.</li>
-        <li>💾 Respaldo completo en un .zip y aviso de versión nueva.</li></ul></div>
+        <li>💾 Respaldo completo en un .zip y actualizaciones del sistema automáticas.</li></ul></div>
+      <div class="tarjeta revelar"><div class="icono">📊</div><h3>Notas y fondos <small style="color:#f5b301">NUEVO</small></h3><ul>
+        <li><b>Notas guardadas</b>: orden del culto, avisos y puntos de la predicación, también en el celular.</li>
+        <li><b>Fondo distinto</b> para la Biblia, las canciones y los anuncios: cambia solo.</li>
+        <li><b>Título de los Salmos</b> («Salmo de David…») encima del versículo 1.</li></ul></div>
     </div>
   </div>
 </section>
@@ -459,13 +463,13 @@ footer b{color:var(--texto)}
     <details class="revelar"><summary>¿Necesito internet?</summary><p>No. Solo para descargar el programa. Durante el culto todo funciona sin conexión.</p></details>
     <details class="revelar"><summary>Windows dice “Windows protegió su PC”</summary><p>Es normal en programas gratuitos sin firma digital paga. Pulse <b>Más información → Ejecutar de todas formas</b>. Solo pasa la primera vez.</p></details>
     <details class="revelar"><summary>¿Cuánto cuesta?</summary><p>Nada. PK-PENTECOSTAL es gratuito para las iglesias.</p></details>
-    <details class="revelar"><summary>“El puerto 8888 está ocupado”</summary><p>Desde la versión 2.0 ya no hay que hacer nada: si otro programa (por ejemplo, el Proyektor original) usa el puerto 8888, PK-PENTECOSTAL elige solo otro libre y no cierra el otro programa. Si ya estaba abierto, abrirlo de nuevo solo muestra la ventana.</p></details>
+    <details class="revelar"><summary>“El puerto 8888 está ocupado”</summary><p>No hay que hacer nada: si otro programa (por ejemplo, el Proyektor original) usa el puerto 8888, PK-PENTECOSTAL elige solo otro libre y no cierra el otro programa. Si ya estaba abierto, abrirlo de nuevo solo muestra la ventana.</p></details>
     <details class="revelar"><summary>El celular no abre la página</summary><ul>
       <li>Revise que ambos estén en el <b>mismo Wi-Fi</b> (no en datos móviles).</li>
       <li>Si el computador tiene varias redes, elija otra en <b>“Red:”</b>.</li>
       <li>Permita el programa en el Firewall de Windows, o use <b>Wi-Fi propio</b> desde la ventana del QR.</li></ul></details>
     <details class="revelar"><summary>El proyector no se abre en la segunda pantalla</summary><p>En Chrome o Edge, la primera vez acepte el permiso <b>“administrar ventanas en todas las pantallas”</b>. En otros navegadores, lleve la ventana al proyector y pulse <kbd>F</kbd> o <kbd>F11</kbd>.</p></details>
-    <details class="revelar"><summary>¿Cómo actualizo sin perder mis ajustes?</summary><p>Instale la versión nueva encima de la anterior: sus ajustes viven aparte (en <code>%APPDATA%\PK-PENTECOSTAL</code>) y se conservan incluso al desinstalar. ¿Venía de la versión de carpeta (1.x, con <code>PK-PENTECOSTAL.vbs</code>)? Abra el programa, pulse <kbd>Alt</kbd> → <b>Archivo → Importar datos de una versión anterior…</b> y elija esa carpeta: se copia todo y antes se guarda un respaldo.</p></details>
+    <details class="revelar"><summary>¿Cómo actualizo sin perder mis ajustes?</summary><p>Instale PK-PENTECOSTAL encima del que ya tiene (o deje que se actualice solo): sus ajustes viven aparte (en <code>%APPDATA%\PK-PENTECOSTAL</code>) y se conservan incluso al desinstalar. ¿Venía de la versión de carpeta (1.x, con <code>PK-PENTECOSTAL.vbs</code>)? Abra el programa, pulse <kbd>Alt</kbd> → <b>Archivo → Importar datos de una versión anterior…</b> y elija esa carpeta: se copia todo y antes se guarda un respaldo.</p></details>
     <details class="revelar"><summary>¿Dónde está el manual completo?</summary><p>En el programa: <kbd>Alt</kbd> → <b>Ayuda → Manual de PK-PENTECOSTAL</b> (PDF con todas las funciones paso a paso).</p></details>
   </div>
 </section>
@@ -480,9 +484,9 @@ footer b{color:var(--texto)}
     </div>
     <div class="caja-descarga">
       <img src="img/icono.png" alt="">
-      <h3>PK-PENTECOSTAL <span id="d-version">2.1.0</span> para Windows</h3>
+      <h3>PK-PENTECOSTAL para Windows</h3>
       <div class="datos">
-        <span>📦 <b id="d-nombre">PK-PENTECOSTAL-Instalador-2.1.0.exe</b></span>
+        <span>📦 <b id="d-nombre">PK-PENTECOSTAL-Instalador.exe</b></span>
         <span>💾 <b id="d-tamano">—</b></span>
         <span>📅 <b id="d-fecha">—</b></span>
         <span>🪟 Windows 10 y 11 (64 bits)</span>
@@ -506,7 +510,7 @@ footer b{color:var(--texto)}
     <img src="img/icono.png" alt="PK-PENTECOSTAL">
     <p><b>🙏 Hecho con amor</b> · Sebastián López · IPUC Natania 6.ª Etapa<br>
     Zona Especial Misionera — Archipiélago de San Andrés, Providencia y Santa Catalina 🇨🇴</p>
-    <p>PK-PENTECOSTAL <span data-version>2.1.0</span> · Software gratuito para iglesias</p>
+    <p>PK-PENTECOSTAL · Software gratuito para iglesias · se mantiene al día con actualizaciones del sistema</p>
   </div>
 </footer>
 
@@ -521,17 +525,19 @@ footer b{color:var(--texto)}
   var I = D && (D.instalador || D);
   if (D && I && I.url) {
     btn.href = I.url; btn.setAttribute('download', I.nombre);
-    document.querySelectorAll('[data-version]').forEach(function (el) { el.textContent = D.version; });
-    document.getElementById('d-version').textContent = D.version;
+    // Sin número de versión: PK-PENTECOSTAL es uno solo y recibe actualizaciones del sistema (se muestra la fecha)
+    var f = D.fecha.split('-'), fecha = f[2] + '/' + f[1] + '/' + f[0];
+    document.querySelectorAll('[data-fecha]').forEach(function (el) { el.textContent = fecha; });
     document.getElementById('d-nombre').textContent = I.nombre;
     document.getElementById('d-tamano').textContent = mb(I);
-    var f = D.fecha.split('-'); document.getElementById('d-fecha').textContent = f[2] + '/' + f[1] + '/' + f[0];
+    document.getElementById('d-fecha').textContent = fecha;
     document.getElementById('d-hash').textContent = 'SHA-256 (instalador): ' + I.sha256;
     if (D.portable) { btnP.href = D.portable.url; btnP.setAttribute('download', D.portable.nombre); document.getElementById('d-portable').textContent = '· ' + mb(D.portable); }
     else btnP.hidden = true;
     var fz = document.getElementById('d-fuente');
     // Mac y Linux: los compila GitHub Actions en máquinas reales y los sube a la misma Release
-    var rel = 'https://github.com/Sebaslw/PK-PENTECOSTAL/releases/download/v' + D.version + '/PK-PENTECOSTAL-' + D.version;
+    // Enlaces fijos: «latest» siempre entrega la última actualización
+    var rel = 'https://github.com/Sebaslw/PK-PENTECOSTAL/releases/latest/download/PK-PENTECOSTAL';
     var enl = function (u, t) { return '<a href="' + u + '" download>' + t + '</a>'; };
     fz.innerHTML = '🍎 Mac: ' + enl(rel + '-mac.dmg', '.dmg (Intel y Apple M)') +
       ' &nbsp;·&nbsp; 🐧 Linux: ' + enl(rel + '-linux-amd64.deb', '.deb') + ' / ' + enl(rel + '-linux-x86_64.AppImage', '.AppImage') +

@@ -15,7 +15,8 @@ $web  =Split-Path -Parent $MyInvocation.MyCommand.Path
 $raiz = Split-Path -Parent $web
 $version = (Get-Content -Raw (Join-Path $raiz 'package.json') | ConvertFrom-Json).version
 $repoGitHub = 'Sebaslw/PK-PENTECOSTAL'
-$urlRelease = "https://github.com/$repoGitHub/releases/download/v$version"
+# Enlaces que NUNCA cambian: «latest» siempre baja la última actualización (los archivos ya no llevan número)
+$urlRelease = "https://github.com/$repoGitHub/releases/latest/download"
 $destDir = Join-Path $web 'descargas'
 New-Item -ItemType Directory -Force $destDir | Out-Null
 
@@ -45,7 +46,7 @@ foreach ($f in $nodeArch) {
 Get-ChildItem -LiteralPath $nodeDir -File | Where-Object { $_.Name -match '^node-v' -and $nodeArch -notcontains $_.Name } | Remove-Item -Force
 
 # ---------- .zip del código fuente
-$nombreZip = "PK-PENTECOSTAL-$version-codigo-fuente.zip"
+$nombreZip = 'PK-PENTECOSTAL-codigo-fuente.zip'
 $dest = Join-Path $destDir $nombreZip
 if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Force }
 $lista = git -C $raiz -c core.quotepath=false ls-files -co --exclude-standard -z
@@ -56,7 +57,7 @@ $archivos = ($lista -join '') -split "`0" | Where-Object {
 $archivos = @($archivos) + @($nodeArch + 'SHASUMS256.txt' | ForEach-Object { "NODEJS/$_" })
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::Open($dest, 'Create')
-$carpeta = "PK-PENTECOSTAL $version"
+$carpeta = 'PK-PENTECOSTAL'
 $n = 0
 try {
   foreach ($a in $archivos) {
@@ -73,8 +74,8 @@ function Datos($ruta, $nombre) {
   $hash = (Get-FileHash -LiteralPath $ruta -Algorithm SHA256).Hash.ToLower()
   return "{ nombre: '$nombre', url: '$urlRelease/$nombre', tamanoMB: $mb, sha256: '$hash' }"
 }
-$inst = "PK-PENTECOSTAL-Instalador-$version.exe"
-$port = "PK-PENTECOSTAL-Portable-$version.exe"
+$inst = 'PK-PENTECOSTAL-Instalador.exe'
+$port = 'PK-PENTECOSTAL-Portable.exe'
 $dist = Join-Path $raiz 'dist'
 $fecha = Get-Date -Format 'yyyy-MM-dd'
 
@@ -94,5 +95,5 @@ window.PK_DESCARGA = {
 Write-Host ""
 Write-Host "  Listo: $destDir\info.js"
 Write-Host "  .zip: $n archivos"
-Write-Host "  Suba a la Release v$version : dist\$inst, dist\$inst.blockmap, dist\latest.yml, dist\$port y web\descargas\$nombreZip"
+Write-Host "  Suba a la Release v$version (compilación interna; el título es la fecha de la actualización): dist\$inst, dist\$inst.blockmap, dist\latest.yml, dist\$port y web\descargas\$nombreZip"
 Write-Host "  (latest.yml es OBLIGATORIO: sin él los programas instalados no se enteran de la versión nueva)"

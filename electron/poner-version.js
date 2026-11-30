@@ -16,17 +16,11 @@ const V = String.raw`\d+\.\d+\.\d+`;
 const MESES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
 
 // Cada regla: archivo, expresión con (antes)(versión)(después) y cuántas veces debe aparecer como mínimo.
+// Desde noviembre de 2026 PK-PENTECOSTAL se muestra SIN número de versión: es siempre «PK-PENTECOSTAL» y
+// recibe «actualizaciones del sistema». Los instaladores se llaman igual siempre (PK-PENTECOSTAL-Instalador.exe…)
+// y la página enlaza a releases/latest/download. El número solo vive por dentro: package.json (lo necesita la
+// actualización automática para saber qué es más nuevo), package-lock.json y el respaldo de server.js.
 const REGLAS = [
-  ['README.md', `(img\\.shields\\.io/badge/versión-)(${V})(-)`, 1],
-  ['README.md', `(PK-PENTECOSTAL-(?:Instalador|Portable)-)(${V})(\\.exe\`)`, 2],
-  ['assets/readme/banner.svg', `(>VERSIÓN )(${V})(<)`, 1],
-  ['web/index.html', `(<span data-version>)(${V})(</span>)`, 2],
-  ['web/index.html', `(<span id="d-version">)(${V})(</span>)`, 1],
-  ['web/index.html', `(id="d-nombre">PK-PENTECOSTAL-Instalador-)(${V})(\\.exe)`, 1],
-  ['docs/manual/manual.html', `(Manual de usuario · versión )(${V})(<)`, 1],
-  ['PK-PENTECOSTAL/LEEME.txt', `(VERSIÓN )(${V})( - INSTALADORES)`, 1],
-  ['PK-PENTECOSTAL/LEEME.txt', `(PK-PENTECOSTAL-(?:Instalador|Portable)-)(${V})(\\.exe)`, 2],
-  ['PK-PENTECOSTAL/LEEME.txt', `(PK-PENTECOSTAL-)(${V})(-(?:mac|linux))`, 3],
   ['PK-PENTECOSTAL/server.js', `(catch \\(_\\) \\{ return ')(${V})('; \\} \\}\\)\\(\\);)`, 1],
   ['package-lock.json', `(^\\{\\s*"name": "pk-pentecostal",\\s*"version": ")(${V})(")`, 1],
   ['package-lock.json', `("packages": \\{\\s*"": \\{\\s*"name": "pk-pentecostal",\\s*"version": ")(${V})(")`, 1],

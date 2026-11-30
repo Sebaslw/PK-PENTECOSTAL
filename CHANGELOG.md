@@ -1,11 +1,27 @@
 # Historial de cambios · PK-PENTECOSTAL
 
-Todas las versiones publicadas, de la más nueva a la más antigua. Cada una tiene su página de descarga en
+Todas las actualizaciones publicadas, de la más nueva a la más antigua. Cada una tiene su página de descarga en
 [Releases](https://github.com/Sebaslw/PK-PENTECOSTAL/releases) con los instaladores y sus huellas SHA-256.
+
+Desde noviembre de 2026 PK-PENTECOSTAL **no muestra número de versión**: es siempre «PK-PENTECOSTAL» y recibe
+**actualizaciones del sistema**, nombradas por su fecha. El número interno (compilación) sigue en `package.json`
+porque la actualización automática lo necesita; solo se ve en el globito del botón «✔ Actualizado» del panel.
 
 ## Sin publicar
 
 (Nada por ahora.)
+
+## Actualización · 29 de noviembre de 2026 · Notas, fondos por sección y títulos de los Salmos
+
+_Compilación interna 2.2.0._
+
+- 📝 **Notas guardadas** en el programa (antes solo en el navegador): orden del culto, avisos, puntos de la predicación… Se ven también en los celulares y entran en el respaldo. Trae 4 de ejemplo.
+- 🖼️ **Fondo distinto para cada sección**: uno para la Biblia, otro para las canciones y otro para los textos; cambia solo al proyectar.
+- 📖 **Título de los Salmos** («Salmo de David…») encima del versículo 1 (RV1960, NVI y NTV). Se apaga en Estilo.
+- 📋 **Rótulos de OBS**: la lista de nombres por grupo (pegar varios a la vez con «Nombre | Cargo») sigue disponible en OBS → Overlay.
+- 🏷️ **Sin número de versión**: los instaladores se llaman siempre `PK-PENTECOSTAL-Instalador.exe` y `PK-PENTECOSTAL-Portable.exe`, y la página enlaza a la última actualización con un enlace que nunca cambia.
+- 🧭 La barra de pestañas se adapta al ancho de la pantalla.
+- 🛠️ Corregido: la configuración guardada perdía datos que el servidor no conocía al reiniciar.
 
 ## 2.1.0 · 2026-11-28 · Videos con sonido
 
