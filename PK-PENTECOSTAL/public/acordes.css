@@ -1,0 +1,10 @@
+/* PK-PENTECOSTAL · Hoja de acordes (editor de canciones y vista de músicos /musicos) */
+.pk-acordes { --ac-color: #f8b800; --ac-tam: 1em; line-height: 1.25; }
+.pk-ac-est { margin: 0 0 1.1em; padding: .35em .6em; border-radius: 10px; border-left: 4px solid transparent; transition: background .25s, border-color .25s; }
+.pk-ac-l { min-height: 1.3em; white-space: pre-wrap; }
+.pk-ac-l.con { display: flex; flex-wrap: wrap; align-items: flex-end; margin-top: .15em; }
+.pk-ac-w { display: inline-flex; white-space: nowrap; }
+.pk-ac-s { display: inline-flex; flex-direction: column; }
+.pk-ac-c { color: var(--ac-color); font-weight: 800; font-size: calc(var(--ac-tam) * .92); min-height: 1.2em; padding-right: .45em; white-space: nowrap; letter-spacing: .01em; }
+.pk-ac-t { white-space: pre; }
+.pk-acordes.solo-letra .pk-ac-c { display: none; }

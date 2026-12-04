@@ -153,7 +153,7 @@ const urlProyector = () => (webActiva ? `http://proyector.${DOMINIO}${sufijoWeb(
 let almacenPendiente = null;
 const APP_NOMBRE = 'PK-PENTECOSTAL';
 // Desde el código fuente (.zip) se lee del package.json del proyecto, para que no se quede en una versión vieja
-const APP_VERSION = process.env.PK_VERSION || (() => { try { return require(path.join(__dirname, '..', 'package.json')).version; } catch (_) { return '2.2.0'; } })();
+const APP_VERSION = process.env.PK_VERSION || (() => { try { return require(path.join(__dirname, '..', 'package.json')).version; } catch (_) { return '2.3.0'; } })();
 const ABRIR = process.argv.includes('--abrir');
 
 if (parseInt(process.versions.node, 10) < 16) {
@@ -289,6 +289,8 @@ try {
     ...(saved.ruleta && typeof saved.ruleta === 'object' ? { ruleta: saved.ruleta } : {}),
     ...(saved.karaoke && typeof saved.karaoke === 'object' ? { karaoke: saved.karaoke } : {}),
     ...(saved.almacenMigrado ? { almacenMigrado: true } : {}),
+    // Perfil de la congregación (lib/iglesia.js)
+    ...(saved.perfil && typeof saved.perfil === 'object' ? { perfil: saved.perfil } : {}),
   };
 } catch (_) { /* primera ejecución */ }
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -562,7 +564,7 @@ const CANC_ALT = (() => {
   const base = path.resolve(process.env.PK_CANC_ALT || path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'PK-PENTECOSTAL', 'cancioneros-guardados'));
   return base === path.resolve(DIRS.cancioneros) ? null : base;
 })();
-for (const d of [DIRS.cancioneros, CANC_ALT]) if (d) { limpiarTemporales(d); limpiarTemporales(path.join(d, 'traducciones')); }
+for (const d of [DIRS.cancioneros, CANC_ALT]) if (d) { limpiarTemporales(d); limpiarTemporales(path.join(d, 'traducciones')); limpiarTemporales(path.join(d, 'acordes')); }
 // Ruta dentro de cancioneros/ (o de CANC_ALT si allí hay una copia editada). rel = "Mi Cancionero.js"
 function rutaCanc(rel) {
   const f = path.join(DIRS.cancioneros, rel);
@@ -621,6 +623,26 @@ function guardarTraduccion(name, id, ti, le, auto = false) {
   else delete tr[id];
   escribirTraducciones(name, tr);
 }
+// Acordes para los músicos: cancioneros/acordes/<cancionero>.json = { id: "[G]letra con [D]acordes" }
+// (archivo aparte, como las traducciones: el cancionero .js del Proyektor no cambia de formato)
+function acordesPath(name) {
+  if (!name || /[\\/]/.test(name)) return null;
+  return rutaCanc(path.join('acordes', name + '.json'));
+}
+function leerAcordes(name) {
+  const f = acordesPath(name);
+  try { return f && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')) : {}; } catch (_) { return {}; }
+}
+function guardarAcordes(name, id, ac) {
+  if (!acordesPath(name)) return;
+  const todos = leerAcordes(name);
+  const limpio = String(ac || '').replace(/\r\n?/g, '\n').replace(/^\n+|\s+$/g, '').slice(0, 30000);
+  if ((todos[id] || '') === limpio) return;
+  if (/\[[^\]\n]{1,16}\]/.test(limpio)) todos[id] = limpio; else delete todos[id];
+  escribirCanc(path.join('acordes', name + '.json'), JSON.stringify(todos, null, 1));
+  songbookCache.delete(name); gzipCache.delete('cancionero:' + name);
+}
+const mtimeDe = (f) => { try { return f && fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0; } catch (_) { return 0; } };
 
 // ---------------------------------------------------------------- Traductor automático (sin internet)
 // Carpeta traductor/: modelo abierto español→inglés. Las traducciones hechas a mano tienen prioridad;
@@ -680,8 +702,7 @@ const songbookCache = new Map(); // nombre -> { mtime, json } (se relee solo si 
 function loadSongbookCached(name) {
   const f = songbookPath(name);
   if (!f || !fs.existsSync(f)) return null;
-  const tf = tradPath(name);
-  const mtime = fs.statSync(f).mtimeMs + '|' + (tf && fs.existsSync(tf) ? fs.statSync(tf).mtimeMs : 0);
+  const mtime = fs.statSync(f).mtimeMs + '|' + mtimeDe(tradPath(name)) + '|' + mtimeDe(acordesPath(name));
   const c = songbookCache.get(name);
   if (c && c.mtime === mtime) return c;
   const songs = loadSongbook(name);
@@ -699,12 +720,14 @@ function loadSongbook(name) {
   vm.runInContext(code + '\n;this.__r = (typeof jscanciones !== "undefined") ? jscanciones : [];', ctx, { timeout: 2000 });
   const arr = Array.isArray(ctx.__r) ? ctx.__r : [];
   const tr = leerTraducciones(name);
+  const ac = leerAcordes(name);
   return arr.filter((s) => s && typeof s === 'object').map((s) => {
     const id = String(s.id ?? ''), t = tr[id];
     return {
       id, ti: String(s.ti ?? ''), le: String(s.le ?? '').replace(/\r\n?/g, '\n'),
       tono: String(s.tono ?? ''), estilo: String(s.estilo ?? '0'),
       ...(t && t.le ? { tien: String(t.ti || ''), leen: String(t.le), ...(t.auto ? { enauto: true } : {}) } : {}),
+      ...(typeof ac[id] === 'string' && ac[id] ? { ac: ac[id] } : {}),
     };
   });
 }
@@ -1309,6 +1332,8 @@ async function rutasOverlays(req, res, p, url) {
 // ---------------------------------------------------------------- Funciones nuevas (lib/extras.js)
 // Presentaciones, música de fondo, karaoke, ruleta, chat entre operadores, notas y títulos de los Salmos
 const EXTRAS = require('./lib/extras')({ state, config, saveConfig, broadcast, readBody, sendJSON, serveFile, safeJoin, BSPK, RES_ROOT, APP_DIR, OBS_LIB, clients });
+// Buscador global, asistencia, perfil de la congregación y vista de músicos (actualización de diciembre 2026)
+const IGLESIA = require('./lib/iglesia')({ state, config, saveConfig, broadcast, readBody, sendJSON, BSPK, listBibles, loadBible, listSongbooks, loadSongbookCached });
 
 // ---------------------------------------------------------------- Rutas
 // ¿El nombre con que se llamó al programa es de este equipo o de la red local? (evita "DNS rebinding":
@@ -1415,6 +1440,11 @@ async function handle(req, res) {
       // Textos de todas las diapositivas de la canción / versículos del capítulo: la salida calcula con ellos
       // UN solo tamaño de letra, así todas se ven iguales
       if (Array.isArray(b.vivo.grupo)) v.vivo.grupo = b.vivo.grupo.slice(0, 400).map((x) => String(x).slice(0, 4000));
+      // Canción de un cancionero (la vista de músicos /musicos muestra sus acordes y marca la estrofa)
+      if (b.vivo.cancion && b.vivo.cancion.libro && b.vivo.cancion.id != null) {
+        v.vivo.cancion = { libro: String(b.vivo.cancion.libro).slice(0, 120), id: String(b.vivo.cancion.id).slice(0, 40) };
+        if (Number.isInteger(b.vivo.diapo) && b.vivo.diapo >= 0) v.vivo.diapo = b.vivo.diapo;
+      }
       v.ocultarTexto = false;
       if (b.vivo.tipo === 'biblia' && b.vivo.ref) {
         config.historial = [{ ref: b.vivo.ref, texto: b.vivo.texto, t: Date.now() }, ...config.historial.filter((h) => h.ref !== b.vivo.ref)].slice(0, 60);
@@ -1618,6 +1648,9 @@ async function handle(req, res) {
         if (!r.repetida) {
           try { if (b.leen !== undefined) await enFilaCanc(() => guardarTraduccion(name, song.id, b.tien, b.leen, !!b.enauto)); }
           catch (e) { console.log('  No se pudo guardar la traducción: ' + e.message); } // la canción en español ya quedó guardada
+          try { if (b.ac !== undefined) await enFilaCanc(() => guardarAcordes(name, song.id, b.ac)); }
+          catch (e) { console.log('  No se pudieron guardar los acordes: ' + e.message); }
+          if (b.ac !== undefined && String(b.ac).trim() && /\[[^\]\n]{1,16}\]/.test(b.ac)) song.ac = String(b.ac).replace(/\r\n?/g, '\n').replace(/^\n+|\s+$/g, '');
           if (!String(b.leen || '').trim()) traducirCancionLuego(name, song);
         }
         return sendJSON(res, { ok: true, cancion: song, ...(r.repetida ? { repetida: true } : {}) });
@@ -1628,6 +1661,7 @@ async function handle(req, res) {
       if (!songbookPath(name) || !fs.existsSync(songbookPath(name))) return sendJSON(res, { error: 'Cancionero no encontrado' }, 404);
       try {
         await enFilaCanc(() => saveSongbook(name, (loadSongbook(name) || []).filter((s) => s.id !== id)));
+        try { if (leerAcordes(name)[id]) await enFilaCanc(() => guardarAcordes(name, id, '')); } catch (_) { /* la canción ya se borró */ }
         return sendJSON(res, { ok: true });
       } catch (e) { return sendJSON(res, { error: e.message }, 500); }
     }
@@ -1645,6 +1679,7 @@ async function handle(req, res) {
     return sendJSON(res, { ok: true, mini: '/miniatura/' + b.clave + '.jpg' });
   }
   { const r = await EXTRAS.rutas(req, res, p, url, equipo); if (r !== false) return; }
+  { const r = await IGLESIA.rutas(req, res, p, url, equipo); if (r !== false) return; }
   if (/^\/api\/(laterales|cuenta|bspk\/|actualizacion)/.test(p)) { const r = await rutasIdeas(req, res, p, url, equipo); if (r !== false) return; }
   if (p.startsWith('/api/overlays')) { const r = await rutasOverlays(req, res, p, url); if (r !== false) return; }
   if (p.startsWith('/api/stinger')) { const r = await rutasStinger(req, res, p, url, equipo); if (r !== false) return; }
@@ -1725,6 +1760,7 @@ async function handle(req, res) {
   if (p === '/' || p === '/control') return serveFile(req, res, path.join(PUBLIC_DIR, 'control.html'));
   if (p === '/salida' || p === '/proyector' || /^\/(visor|proyector)\/[1-9]$/.test(p) || p === '/obs' || p === '/pantalla' || p === '/chroma') return serveFile(req, res, path.join(PUBLIC_DIR, 'salida.html'));
   if (p === '/stinger') return serveFile(req, res, path.join(OBS_DIR, 'stinger.html'));
+  if (p === '/musicos') return serveFile(req, res, path.join(PUBLIC_DIR, 'musicos.html')); // acordes en el celular o la tableta de los músicos
   if (p.startsWith('/obs/')) { // código del módulo OBS (no sus datos)
     const f = safeJoin(OBS_DIR, p.slice(5));
     return f && /\.(js|css|html)$/i.test(f) && !f.startsWith(OBS_LIB) ? serveFile(req, res, f) : send(res, 404, 'No encontrado', 'text/plain');

@@ -11,6 +11,20 @@ porque la actualización automática lo necesita; solo se ve en el globito del b
 
 (Nada por ahora.)
 
+## Actualización · 4 de diciembre de 2026 · Acordes para los músicos, buscador global y asistencia
+
+_Compilación interna 2.3.0._
+
+- 🎸 **Acordes para los músicos.** Cada canción puede llevar sus acordes (no salen en el proyector). Se escriben como `[G]Algo está ca[Am]yendo`, o se **pega la canción con los acordes encima de la letra** y se acomodan solos. Sirve C D E… y Do Re Mi. En el editor, ♭ / ♯ suben o bajan el tono de toda la canción.
+- 🎸 **Vista de músicos en el celular o la tableta** (botón «🎸 Músicos» → código QR, dirección `/musicos`). Muestra la canción que abre el operador (antes de proyectarla) y marca en rojo la estrofa que está en pantalla. Cada músico sube o baja el tono, pone capo, cambia a Do Re Mi, agranda la letra o deja «solo letra» para los coristas, **en su propio teléfono**, sin cambiar nada en el computador. No necesita vincular el teléfono.
+- 🔎 **Buscador global** (botón «🔎 Buscar» o Ctrl+Shift+F): una palabra o frase busca a la vez en **todas las Biblias, todos los cancioneros y las notas**, sin importar tildes. Encuentra el versículo aunque se recuerde con las palabras de otra traducción (y lo muestra en la versión elegida). «Entre comillas» = frase exacta; «Juan 3:16» va directo. Enter proyecta.
+- ⛪ **Nueva pestaña Iglesia — Asistencia**: contadores grandes por grupo (Hermanos, Niños, Visitas… se pueden cambiar) y tipo de culto. **Varios celulares pueden contar a la vez** (ujieres en cada puerta) y todo se suma. El conteo no se pierde si se cierra el programa a mitad del culto.
+- 📊 **Informe de asistencia**: total, promedio por culto, el más concurrido, promedio por tipo de culto y por grupo, barras mes a mes, corregir o borrar registros, proyectar un resumen y **descargar a Excel (.csv)**.
+- ⛪ **Datos de la congregación** (nombre, distrito, pastor, ciudad, horarios, lema): botón «📽 Bienvenida» y, en ✏️ Texto, `{congregacion}`, `{pastor}`, `{fecha}`, `{horarios}`… se cambian solos.
+- 💾 La asistencia, los datos de la congregación y los acordes entran en el **Respaldo**.
+- 🌐 Todo lo nuevo también en inglés.
+- 🛠 Prueba nueva: `npm run probar-iglesia` (servidor + panel real + vista de músicos, con capturas). `probar-video` ya no da falsos errores cuando el video de prueba empieza con un instante de silencio.
+
 ## Actualización · 29 de noviembre de 2026 · Notas, fondos por sección y títulos de los Salmos
 
 _Compilación interna 2.2.0._

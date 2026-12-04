@@ -160,6 +160,19 @@ NOVEDADES DE LA ACTUALIZACIÓN DE NOVIEMBRE 2026
   · 📝 Notas guardadas (pestaña Texto / Notas), fondo distinto para cada
       sección (pestaña Fondos) y título de los Salmos (pestaña Estilo).
 
+NOVEDADES DE LA ACTUALIZACIÓN DE DICIEMBRE 2026
+  · 🎸 Acordes para los músicos: en el editor de la canción, sección
+      "🎸 Acordes" (pegue la canción con los acordes encima de la letra y
+      se acomodan solos). Botón "🎸 Músicos" = código QR para que los
+      músicos vean los acordes en su celular (dirección /musicos): sigue
+      la canción y marca la estrofa que está en pantalla; cada músico
+      sube o baja el tono, pone capo o usa Do Re Mi en su teléfono.
+  · 🔎 Buscador global: botón "🔎 Buscar" o Ctrl+Shift+F. Busca a la vez
+      en todas las Biblias, canciones y notas.
+  · ⛪ Pestaña Iglesia: asistencia (varios celulares cuentan a la vez),
+      informe por mes, descarga a Excel y datos de la congregación
+      ({congregacion}, {pastor}, {fecha}… en los textos).
+
 ---------------------------------------------------------------------
 ATAJOS DE TECLADO
 ---------------------------------------------------------------------
@@ -168,6 +181,7 @@ ATAJOS DE TECLADO
   Flechas / Espacio    Siguiente / anterior (pasa de capítulo solo)
   1..9                 Ir a la estrofa N de la canción
   Esc                  Quitar texto del aire
+  Ctrl + Shift + F     Buscar en todas las Biblias, canciones y notas
   B                    Pantalla negra
   H                    Ocultar texto (deja el fondo)
   Ctrl + K             Buscar referencia (Ej: "jn 3 16", "sal 23", "1 co 13:4-7")

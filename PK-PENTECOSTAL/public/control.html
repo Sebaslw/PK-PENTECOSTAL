@@ -19,10 +19,13 @@
 <link rel="stylesheet" href="/obs/obs.css">
 <link rel="stylesheet" href="/movil.css">
 <link rel="stylesheet" href="/extras.css">
+<link rel="stylesheet" href="/acordes.css">
+<link rel="stylesheet" href="/iglesia.css">
 <script src="/migrar.js"></script>
 <script src="/clave.js"></script>
 <script src="/visor.js"></script>
 <script src="/i18n-en.js"></script>
+<script src="/i18n-en-iglesia.js"></script>
 <script src="/i18n.js"></script>
 </head>
 <body>
@@ -53,10 +56,12 @@
     <button data-tab="fondos" title="Fondos">🖼️ <span class="tl">Fondos</span></button>
     <button data-tab="videos" title="Videos con sonido">🎬 <span class="tl">Videos</span></button>
     <button data-tab="estilo" title="Estilo">🎨 <span class="tl">Estilo</span></button>
+    <button data-tab="iglesia" title="Iglesia: asistencia y datos de la congregación">⛪ <span class="tl">Iglesia</span></button>
     <button data-tab="obs" title="OBS">📡 <span class="tl">OBS</span></button>
     <button data-tab="idiomas" title="Idiomas">🌐 <span class="tl">Idiomas</span></button>
   </nav>
   <div class="live-ctrl">
+    <button id="btnBuscarTodo" title="Buscar en todas las Biblias, canciones y notas (Ctrl+Shift+F)">🔎 <span class="tl">Buscar</span></button>
     <button id="btnMovil" title="Conectar un celular con código QR">📱 <span class="tl">Celular</span></button>
     <button id="btnOcultar" title="Ocultar texto (H)">Ocultar texto <kbd>H</kbd></button>
     <button id="btnNegro" title="Pantalla negra (B)">Negro <kbd>B</kbd></button>
@@ -179,6 +184,11 @@
       <div id="videoProg" class="fondo-prog hidden"><div class="barra"><i></i></div><span></span></div>
       <p class="hint">Haga clic en un video para proyectarlo <b>con su sonido</b>. El sonido sale por el computador del proyector; el monitor de aquí lo muestra en silencio. Mejor en <b>MP4</b> (como llegan por WhatsApp). También puede arrastrarlos a la lista.</p>
       <div class="scroll grid-fondos" id="videosGrid"></div>
+    </div>
+
+    <!-- IGLESIA: asistencia (conteo en vivo compartido) y datos de la congregación (iglesia.js) -->
+    <div class="pane hidden" data-pane="iglesia">
+      <div class="scroll" id="iglesiaPane"><div class="hint">Cargando…</div></div>
     </div>
 
     <!-- ESTILO -->
@@ -754,6 +764,17 @@
       <div class="f"><label>Letra en inglés</label><textarea id="edLeEn" rows="10"></textarea></div>
       <button type="button" id="btnAutoTraducir" class="grow" style="width:100%">🤖 Traducir automáticamente</button>
     </details>
+    <details class="ed-ac" id="edAcBox"><summary>🎸 Acordes para los músicos <small id="edAcResumen">(opcional · no salen en el proyector)</small></summary>
+      <p class="hint">Escriba el acorde entre corchetes antes de la sílaba: <code>[G]Algo está ca[Am]yendo a[D]quí</code>. También puede <b>pegar la canción con los acordes encima de la letra</b> (como en las páginas de acordes) y se acomodan solos. Sirve C D E… o Do Re Mi.</p>
+      <div class="row ed-ac-bar">
+        <button type="button" id="edAcLetra" title="Copia la letra de arriba para ir poniéndole los acordes">📋 Empezar con la letra</button>
+        <button type="button" id="edAcConvertir" title="Convierte «acordes encima de la letra» al formato con corchetes">🔄 Acomodar acordes</button>
+        <span class="grow"></span>
+        <button type="button" id="edAcMenos" title="Bajar medio tono">♭ −½</button><span id="edAcTono" class="ed-ac-tono">—</span><button type="button" id="edAcMas" title="Subir medio tono">♯ +½</button>
+      </div>
+      <textarea id="edAc" rows="12" spellcheck="false" placeholder="[G]Algo está ca[D/F#]yendo aquí&#10;Es [Em]tan fuerte so[C]bre mí"></textarea>
+      <div class="ed-ac-vista pk-acordes" id="edAcVista"></div>
+    </details>
     <div class="row">
       <button value="cancel" class="grow">Cancelar</button>
       <button id="edBorrar" value="borrar" class="danger hidden">Eliminar</button>
@@ -822,6 +843,7 @@
 <script src="/libros.js"></script>
 <script src="/miniaturas.js"></script>
 <script src="/letra.js"></script>
+<script src="/acordes.js"></script>
 <script src="/control.js"></script>
 <script src="/efectos.js"></script>
 <script src="/obs/obsws.js"></script>
@@ -834,5 +856,8 @@
 <script src="/extras.js"></script>
 <script src="/qrcode.js"></script>
 <script src="/movil.js"></script>
+<script src="/acordes-panel.js"></script>
+<script src="/buscar.js"></script>
+<script src="/iglesia.js"></script>
 </body>
 </html>

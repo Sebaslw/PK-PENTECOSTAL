@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Músicos · PK-PENTECOSTAL</title>
+<meta name="theme-color" content="#04162e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="/icono-192.png">
+<link rel="apple-touch-icon" href="/icono-180.png">
+<link rel="stylesheet" href="/acordes.css">
+<style>
+  :root { --bg: #04162e; --panel: #0a2142; --panel2: #0f2c54; --line: #1b3f6e; --txt: #eaf2fb; --muted: #93abc9; --acc: #3088c0; --live: #ef4444; --warn: #f8b800; --ok: #22c55e; }
+  body.claro { --bg: #f7f4ec; --panel: #fffdf7; --panel2: #efe9da; --line: #d9d0bb; --txt: #1d1d1d; --muted: #6b6455; --warn: #b45309; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--txt); font: 17px/1.4 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  button, select, input { font: inherit; color: inherit; }
+  button { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; min-height: 42px; touch-action: manipulation; }
+  button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .cab { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 8px 12px calc(8px) 12px; padding-top: max(8px, env(safe-area-inset-top)); }
+  .fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .marca { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .marca img { width: 24px; height: 24px; }
+  .marca b { color: var(--warn); }
+  .estado { margin-left: auto; font-size: 13px; padding: 3px 10px; border-radius: 99px; background: var(--panel2); white-space: nowrap; }
+  .estado.vivo { background: #4a1517; color: #fecaca; }
+  .estado.abierta { background: #3d3410; color: #fde68a; }
+  body.claro .estado.vivo { background: #fee2e2; color: #991b1b; }
+  body.claro .estado.abierta { background: #fef3c7; color: #92400e; }
+  h1 { font-size: 22px; margin: 6px 0 2px; line-height: 1.2; }
+  .sub { color: var(--muted); font-size: 14px; }
+  .tono { font-weight: 800; color: var(--warn); }
+  .ctrl { margin-top: 8px; }
+  .ctrl .val { min-width: 54px; text-align: center; font-weight: 700; }
+  .grupo { display: inline-flex; align-items: center; gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+  .grupo button { min-width: 42px; padding: 6px 8px; border: none; }
+  .grupo .et { font-size: 12px; color: var(--muted); padding: 0 4px; }
+  .aviso { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--panel2); font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .aviso button { min-height: 34px; padding: 4px 10px; margin-left: auto; }
+  main { padding: 14px 14px 40vh; max-width: 1100px; margin: 0 auto; }
+  .hoja { font-size: var(--tam, 22px); }
+  .hoja .pk-ac-est.activa { background: rgba(239, 68, 68, .12); border-left-color: var(--live); }
+  body.claro .hoja .pk-ac-est.activa { background: rgba(239, 68, 68, .10); }
+  .hoja .pk-ac-l.vivo .pk-ac-t, .hoja .pk-ac-l.vivo:not(.con) { color: #fff; }
+  body.claro .hoja .pk-ac-l.vivo .pk-ac-t, body.claro .hoja .pk-ac-l.vivo:not(.con) { color: #000; }
+  .hoja .pk-ac-l:not(.vivo) { opacity: .92; }
+  .vacio { text-align: center; color: var(--muted); padding: 60px 20px; }
+  .vacio .big { font-size: 54px; display: block; }
+  .sin-acordes { font-size: 14px; color: var(--muted); margin: 0 0 12px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 10px; }
+  #lista { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; }
+  #lista header { padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--panel); border-bottom: 1px solid var(--line); display: flex; gap: 8px; }
+  #lista input { flex: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 0; }
+  #lista .items { overflow-y: auto; flex: 1; padding: 6px 10px 30px; }
+  #lista .it { padding: 10px 12px; border-radius: 10px; cursor: pointer; border-bottom: 1px solid var(--line); }
+  #lista .it small { display: block; color: var(--muted); }
+  #lista .it .g { float: right; }
+  .hidden { display: none !important; }
+  .conn { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); background: #7f1d1d; color: #fff; padding: 6px 14px; border-radius: 99px; font-size: 13px; z-index: 30; }
+  @media (max-width: 560px) { h1 { font-size: 19px; } .ctrl .grupo .et { display: none; } }
+</style>
+</head>
+<body>
+<div class="cab">
+  <div class="fila">
+    <div class="marca"><img src="/icono-64.png" alt=""><span>PK-<b>PENTECOSTAL</b> · 🎸 Músicos</span></div>
+    <span class="estado" id="estado">Conectando…</span>
+  </div>
+  <h1 id="titulo">Esperando una canción…</h1>
+  <div class="sub" id="sub"></div>
+  <div class="fila ctrl">
+    <span class="grupo" title="Tono: sube o baja la canción (solo en este teléfono)"><span class="et">Tono</span><button id="tMenos" aria-label="Bajar medio tono">♭</button><span class="val" id="tVal">0</span><button id="tMas" aria-label="Subir medio tono">♯</button></span>
+    <span class="grupo" title="Capo: muestra las formas de los acordes con capo"><span class="et">Capo</span><button id="cMenos" aria-label="Quitar capo">−</button><span class="val" id="cVal">0</span><button id="cMas" aria-label="Subir capo">+</button></span>
+    <span class="grupo"><button id="aMenos" aria-label="Letra más pequeña">A−</button><button id="aMas" aria-label="Letra más grande">A+</button></span>
+    <button id="bLatino" title="Cifrado latino: Do Re Mi">Do Re Mi</button>
+    <button id="bLetra" title="Solo la letra (para los coristas)">Solo letra</button>
+    <button id="bClaro" title="Fondo claro (de día o al aire libre)">☀</button>
+    <button id="bLista" title="Elegir otra canción">📚</button>
+  </div>
+  <div class="aviso hidden" id="aviso"></div>
+</div>
+<main><div class="hoja pk-acordes" id="hoja" translate="no"><div class="vacio"><span class="big">🎸</span>Cuando el operador abra o proyecte una canción, aparece aquí con sus acordes.</div></div></main>
+<div id="lista" class="hidden"><header><input id="lBuscar" placeholder="Buscar canción…" autocomplete="off"><button id="lCerrar">✕</button></header><div class="items" id="lItems"></div></div>
+<div class="conn hidden" id="conn">Sin conexión con PK-PENTECOSTAL…</div>
+<script src="/acordes.js"></script>
+<script src="/musicos.js"></script>
+</body>
+</html>

@@ -354,7 +354,7 @@
       const v = vistaCan(s);
       const prim = v.le.split('\n').find((l) => l.trim() && !/^(coro|estribillo|[ivx]+|chorus|refrain|verse\s*\d+)[.:)]?$/i.test(l.trim())) || '';
       return `<div class="list-item ${CAN.actual && CAN.actual.id === s.id && CAN.actual.libro === s.libro ? 'active' : ''}" data-k="${esc(s.libro)}|${esc(s.id)}">
-        ${s.tono ? `<span class="tono">${esc(s.tono)}</span>` : ''}<div class="t">${esc(v.ti)}${s.leen ? (s.enauto ? ' <span class="en-tag auto" title="Traducción automática">EN·auto</span>' : ' <span class="en-tag" title="English">EN</span>') : ''}</div>
+        ${s.tono ? `<span class="tono">${esc(s.tono)}</span>` : ''}${s.ac ? '<span class="tono con-acordes" title="Tiene acordes para los músicos">🎸</span>' : ''}<div class="t">${esc(v.ti)}${s.leen ? (s.enauto ? ' <span class="en-tag auto" title="Traducción automática">EN·auto</span>' : ' <span class="en-tag" title="English">EN</span>') : ''}</div>
         <div class="s">${todos ? esc(s.libro) + ' · ' : ''}${esc(prim)}</div></div>`;
     }).join('') || '<div class="empty">No hay canciones</div>';
     // ¿No la tiene? → buscarla en CANCIONES EN LÍNEA IPUC
@@ -384,11 +384,13 @@
     const slides = estrofas(v.le);
     ctx = { tipo: 'cancion', items: slides.map((t, i) => ({ texto: t, titulo: v.ti, ref: v.ti, label: `${i + 1}` })) };
     $('#cTitulo').textContent = v.ti;
-    $('#cSub').textContent = `${s.libro}${s.autor ? ' · ' + s.autor : ''}${s.tono ? ' · Tono ' + s.tono : ''} · ${slides.length} diapositivas`;
+    $('#cSub').textContent = `${s.libro}${s.autor ? ' · ' + s.autor : ''}${s.tono ? ' · Tono ' + s.tono : ''} · ${slides.length} diapositivas${s.ac ? ' · 🎸 con acordes' : ''}`;
     $('#cActions').innerHTML = s.enlinea
       ? `<button data-act="guardarEnLinea" class="primary" title="Guardarla para usarla sin internet">💾 Guardar en mi cancionero</button><button data-act="verEnLinea" title="Fuente: generacionpentecostal.com">🔗 Ver en la página</button>`
-      : `<button data-act="editar">✎ Editar</button>`;
+      : `<button data-act="musicos" title="Acordes en el celular o la tableta de los músicos">🎸 Músicos</button><button data-act="editar">✎ Editar</button>`;
     pintarSlides();
+    // La vista de músicos (/musicos) muestra la canción abierta aunque todavía no esté al aire
+    if (!s.enlinea && s.libro && s.id != null) api('/api/musicos', { method: 'POST', body: { libro: s.libro, id: s.id, ti: s.ti } }).catch(() => {});
     window.PKX?.alAbrirCancion?.(s);
   }
   function pintarSlides() {
@@ -423,9 +425,11 @@
     if (it.imagen) { irAlAire({ tipo: 'imagen', imagen: it.imagen, titulo: it.titulo || '', texto: '', ref: '' }); marcar(); return; }
     const cancion = ctx.tipo === 'cancion';
     const texto = cancion ? sinMarcador(it.texto) : it.texto;
+    // Canción de un cancionero: va con su libro e id para que los músicos vean sus acordes
+    const deCancionero = cancion && CAN.actual && !CAN.actual.enlinea && CAN.actual.id != null ? { cancion: { libro: CAN.actual.libro, id: CAN.actual.id }, diapo: i } : {};
     // grupo = todas las diapositivas: la salida usa UN solo tamaño de letra para toda la canción
     irAlAire({ tipo: ctx.tipo, titulo: it.titulo || '', texto, ref: it.ref || '',
-      grupo: cancion ? ctx.items.map((x) => sinMarcador(x.texto)) : undefined, ...(extra || {}) });
+      grupo: cancion ? ctx.items.map((x) => sinMarcador(x.texto)) : undefined, ...deCancionero, ...(extra || {}) });
     marcar();
   }
 
@@ -436,6 +440,7 @@
     $('#edTi').value = s?.ti || ''; $('#edTono').value = s?.tono || ''; $('#edLe').value = s?.le || '';
     $('#edTiEn').value = s?.tien || ''; $('#edLeEn').value = s?.leen || '';
     $('#edLeEn').dataset.auto = s?.enauto ? '1' : '';
+    if ($('#edAc')) { $('#edAc').value = s?.ac || ''; $('#edAc').dispatchEvent(new Event('pk-cargado')); }
     $('#edLibro').innerHTML = CAN.libros.map((n) => `<option ${n === (s?.libro || (CAN.libros.includes('Mi Cancionero') ? 'Mi Cancionero' : CAN.libros[0])) ? 'selected' : ''}>${esc(n)}</option>`).join('');
     $('#edLibro').disabled = !!s;
     $('#edBorrar').classList.toggle('hidden', !s);
@@ -459,7 +464,7 @@
     try {
       if (v === 'ok') {
         const libro = s ? s.libro : $('#edLibro').value;
-        const r = await api('/api/cancionero/' + encodeURIComponent(libro), { method: 'POST', body: { id: s?.id, ti: $('#edTi').value, tono: $('#edTono').value, le: $('#edLe').value, estilo: s?.estilo, tien: $('#edTiEn').value, leen: $('#edLeEn').value, enauto: $('#edLeEn').dataset.auto === '1' } });
+        const r = await api('/api/cancionero/' + encodeURIComponent(libro), { method: 'POST', body: { id: s?.id, ti: $('#edTi').value, tono: $('#edTono').value, le: $('#edLe').value, estilo: s?.estilo, tien: $('#edTiEn').value, leen: $('#edLeEn').value, enauto: $('#edLeEn').dataset.auto === '1', ...($('#edAc') ? { ac: window.PKAcordes ? window.PKAcordes.convertir($('#edAc').value) : $('#edAc').value } : {}) } });
         guardado = true;
         toast(r.repetida ? 'Esa canción ya estaba en ' + libro + ' (no se duplicó)' : 'Canción guardada');
         await cargarCancionero($('#cancionero').value);
@@ -483,6 +488,8 @@
 
   // ================================================================ TEXTO / ANUNCIOS
   function cargarTexto(titulo, cuerpo) {
+    // {congregacion}, {pastor}, {fecha}… se cambian por los datos de ⛪ Iglesia
+    if (window.PKIglesia) { titulo = window.PKIglesia.reemplazar(titulo); cuerpo = window.PKIglesia.reemplazar(cuerpo); }
     const slides = estrofas(cuerpo, { limpiar: false }); // anuncios: enlaces y "/" tal cual
     if (!slides.length) return toast('Escriba algún texto');
     $('#chapters').classList.add('hidden');
@@ -581,6 +588,13 @@
     proyectar: (i, extra) => proyectarSlide(i, extra),
     ctx: () => ctx, enAire: () => liveIdx, cancion: () => CAN.actual,
     cargarFondos: () => cargarFondos(),
+    // Buscador global (buscar.js) e Iglesia (iglesia.js)
+    abrirVersiculo: (b, c, v, alAire) => { abrirTab('biblia'); abrirCapitulo(b, c, v ? [v] : null, !!alAire); },
+    abrirCancion: (s) => { abrirTab('canciones'); abrirCancion(s); },
+    abrirNota: (id) => { const x = NOTAS.find((n) => n.id === id); if (!x) return false; abrirTab('texto'); notaActual = x.id; $('#txtTitulo').value = x.titulo; $('#txtCuerpo').value = x.cuerpo; cargarTexto(x.titulo, x.cuerpo); pintarGuardados(); return true; },
+    cargarTexto: (titulo, cuerpo) => cargarTexto(titulo, cuerpo),
+    biblia: () => BIB.nombre, nomLibro: (b) => nomLibro(b - 1), parsearRef: (q) => parsearRef(q),
+    recargarCanciones: () => cargarCancionero($('#cancionero').value),
   };
   function mover(delta) {
     if (!ctx) return;

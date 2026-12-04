@@ -92,6 +92,9 @@ Todo corre en **un solo computador**, se maneja desde el **navegador** y **no ne
 - Fondos de **imagen o video**. Botón **➕ Añadir fondo** (o arrastrar y soltar): se guardan solos en **⭐ Mis fondos** y siguen ahí cada vez que abre el programa. **La galería se ve completa apenas abre el programa**: cada fondo trae su miniatura lista.
 - 🎬 **Videos con sonido** (nuevo en 2.1.0): el informe misionero, un testimonio o un anuncio se proyectan **con su audio** desde la pestaña **🎬 Videos**, con pausa, barra para ir a cualquier parte, volumen y repetir. Suena solo el proyector (el monitor del panel va en silencio).
 - 🖼️ **Fondo distinto para cada sección** (Biblia, canciones, textos) y 📖 **título de los Salmos** encima del versículo 1.
+- 🎸 **Acordes para los músicos** (nuevo, diciembre 2026): cada canción puede llevar sus acordes (se pegan con los acordes encima de la letra y se acomodan solos). Los músicos los ven en su celular o tableta (**🎸 Músicos** → código QR, `/musicos`): siguen la canción que abre el operador, marcan la estrofa en pantalla y cada uno transporta, pone capo o cambia a Do Re Mi en su teléfono.
+- 🔎 **Buscador global** (Ctrl+Shift+F): una palabra busca a la vez en todas las Biblias, todos los cancioneros y las notas; encuentra el versículo aunque se recuerde con otra traducción.
+- ⛪ **Pestaña Iglesia**: asistencia con conteo desde varios celulares a la vez, informe por mes y a Excel, y datos de la congregación para la bienvenida y los textos (`{congregacion}`, `{pastor}`, `{fecha}`…).
 - **Mismo tamaño de letra** en todas las diapositivas de una canción (y en los versículos de un capítulo): nada de estrofas gigantes y otras diminutas.
 - Estilo a su gusto: fuente, tamaño, sombra, contorno, mayúsculas, alineación y transiciones.
 - **Pantalla negra**, **ocultar texto** y **limpiar** con una tecla.

@@ -108,7 +108,8 @@ app.whenReady().then(async () => {
 
     // 3) En el proyector SUENA
     await esperar(() => proy.js(`(() => { const v = document.querySelector('#media video'); return v && !v.paused && v.currentTime > 0.3; })()`));
-    const s1 = await proy.js(sonido('#media video'));
+    // El video .webm hecho en el navegador puede empezar con un instante de silencio: se mide hasta 4 veces
+    let s1; for (let k = 0; k < 4; k++) { s1 = await proy.js(sonido('#media video')); if (audible(s1)) break; await sleep(400); }
     ok(audible(s1), 'El proyector reproduce el video CON SONIDO → ' + JSON.stringify(s1));
 
     // 4) El monitor del panel lo muestra pero en silencio (si no, se oye doble)
@@ -155,7 +156,7 @@ app.whenReady().then(async () => {
       ok(mp4.ok, `MP4 subido (${mp4.kb} KB) → ${mp4.url}`);
       await post('/api/media', { url: mp4.url, nombre: 'Informe WhatsApp.mp4', bucle: true });
       await esperar(() => proy.js(`(() => { const v = document.querySelector('#media video'); return v && /WhatsApp/.test(decodeURIComponent(v.src)) && !v.paused && v.currentTime > 0.3; })()`));
-      const s2 = await proy.js(sonido('#media video'));
+      let s2; for (let k = 0; k < 4; k++) { s2 = await proy.js(sonido('#media video')); if (audible(s2)) break; await sleep(400); }
       ok(audible(s2), 'MP4: el proyector lo reproduce CON SONIDO → ' + JSON.stringify(s2));
       await sleep(5000);
       const st2 = await estado();
