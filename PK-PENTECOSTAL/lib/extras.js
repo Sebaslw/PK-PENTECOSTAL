@@ -335,13 +335,14 @@ module.exports = function crearExtras(c) {
   }
 
   // ================================================================ 💬 CHAT ENTRE OPERADORES
+  let ultimoChatId = 0; // siempre crece: dos mensajes en el mismo milisegundo quedan en orden
   async function rutasChat(req, res, p, equipo) {
     if (p !== '/api/chat') return false;
     if (req.method === 'POST') {
       const b = await readBody(req);
       const texto = txt(b.texto, 500).trim();
       if (!texto) return sendJSON(res, { error: 'Escriba un mensaje' }, 400);
-      state.chat = [...state.chat, { id: Date.now() * 1000 + crypto.randomInt(1000), de: txt(b.de, 30).trim() || (equipo ? 'Computador' : 'Celular'), texto, t: Date.now(), cel: !equipo }].slice(-40);
+      state.chat = [...state.chat, { id: (ultimoChatId = Math.max(Date.now() * 1000 + crypto.randomInt(1000), ultimoChatId + 1)), de: txt(b.de, 30).trim() || (equipo ? 'Computador' : 'Celular'), texto, t: Date.now(), cel: !equipo }].slice(-40);
       broadcast();
       return sendJSON(res, { ok: true });
     }

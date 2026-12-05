@@ -21,11 +21,14 @@
 <link rel="stylesheet" href="/extras.css">
 <link rel="stylesheet" href="/acordes.css">
 <link rel="stylesheet" href="/iglesia.css">
+<link rel="stylesheet" href="/escena.css">
 <script src="/migrar.js"></script>
 <script src="/clave.js"></script>
 <script src="/visor.js"></script>
 <script src="/i18n-en.js"></script>
 <script src="/i18n-en-iglesia.js"></script>
+<script src="/i18n-en-escena.js"></script>
+<script src="/iconos.js"></script>
 <script src="/i18n.js"></script>
 </head>
 <body>
@@ -50,23 +53,27 @@
 <header class="top">
   <div class="brand"><img class="logo-img" src="/logo-pk.webp" alt="PK-PENTECOSTAL" height="34"><span>PK-<b>PENTECOSTAL</b></span></div>
   <nav class="tabs" id="tabs">
-    <button data-tab="biblia" class="active" title="Biblia">📖 <span class="tl">Biblia</span></button>
-    <button data-tab="canciones" title="Canciones">🎵 <span class="tl">Canciones</span></button>
-    <button data-tab="texto" title="Texto / Notas">✏️ <span class="tl">Texto / Notas</span></button>
-    <button data-tab="fondos" title="Fondos">🖼️ <span class="tl">Fondos</span></button>
-    <button data-tab="videos" title="Videos con sonido">🎬 <span class="tl">Videos</span></button>
-    <button data-tab="estilo" title="Estilo">🎨 <span class="tl">Estilo</span></button>
-    <button data-tab="iglesia" title="Iglesia: asistencia y datos de la congregación">⛪ <span class="tl">Iglesia</span></button>
-    <button data-tab="obs" title="OBS">📡 <span class="tl">OBS</span></button>
-    <button data-tab="idiomas" title="Idiomas">🌐 <span class="tl">Idiomas</span></button>
+    <button data-tab="biblia" class="active" title="Biblia"><svg class="ic" aria-hidden="true"><use href="#i-biblia"/></svg><span class="tl">Biblia</span></button>
+    <button data-tab="canciones" title="Canciones"><svg class="ic" aria-hidden="true"><use href="#i-canciones"/></svg><span class="tl">Canciones</span></button>
+    <button data-tab="texto" title="Texto / Notas"><svg class="ic" aria-hidden="true"><use href="#i-texto"/></svg><span class="tl">Texto / Notas</span></button>
+    <button data-tab="presentaciones" title="Presentaciones (PowerPoint, PDF, imágenes)"><svg class="ic" aria-hidden="true"><use href="#i-presentaciones"/></svg><span class="tl">Presentaciones</span></button>
+    <button data-tab="fondos" title="Fondos"><svg class="ic" aria-hidden="true"><use href="#i-fondos"/></svg><span class="tl">Fondos</span></button>
+    <button data-tab="videos" title="Videos con sonido"><svg class="ic" aria-hidden="true"><use href="#i-videos"/></svg><span class="tl">Videos</span></button>
+    <button data-tab="musica" title="Música de fondo"><svg class="ic" aria-hidden="true"><use href="#i-musica"/></svg><span class="tl">Música</span></button>
+    <button data-tab="ruleta" title="Juegos: ruleta y preguntas bíblicas"><svg class="ic" aria-hidden="true"><use href="#i-juegos"/></svg><span class="tl">Juegos</span></button>
+    <button data-tab="estilo" title="Estilo"><svg class="ic" aria-hidden="true"><use href="#i-estilo"/></svg><span class="tl">Estilo</span></button>
+    <button data-tab="iglesia" title="Iglesia: asistencia y datos de la congregación"><svg class="ic" aria-hidden="true"><use href="#i-iglesia"/></svg><span class="tl">Iglesia</span></button>
+    <button data-tab="obs" title="OBS"><svg class="ic" aria-hidden="true"><use href="#i-obs"/></svg><span class="tl">OBS</span></button>
+    <button data-tab="idiomas" title="Idiomas"><svg class="ic" aria-hidden="true"><use href="#i-idiomas"/></svg><span class="tl">Idiomas</span></button>
   </nav>
   <div class="live-ctrl">
-    <button id="btnBuscarTodo" title="Buscar en todas las Biblias, canciones y notas (Ctrl+Shift+F)">🔎 <span class="tl">Buscar</span></button>
-    <button id="btnMovil" title="Conectar un celular con código QR">📱 <span class="tl">Celular</span></button>
-    <button id="btnOcultar" title="Ocultar texto (H)">Ocultar texto <kbd>H</kbd></button>
-    <button id="btnNegro" title="Pantalla negra (B)">Negro <kbd>B</kbd></button>
-    <button id="btnLimpiar" class="danger" title="Quitar del aire (Esc)">Limpiar <kbd>Esc</kbd></button>
-    <button id="btnApagar" class="danger" title="Cerrar el programa (detiene el servidor)">⏻</button>
+    <button id="btnBuscarTodo" title="Buscar en todas las Biblias, canciones y notas (Ctrl+Shift+F)"><svg class="ic" aria-hidden="true"><use href="#i-buscar"/></svg><span class="tl">Buscar</span></button>
+    <button id="btnChat" title="Chat entre operadores (computador y celulares)"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span class="tl">Chat</span><span class="chat-badge hidden" id="chatBadge">0</span></button>
+    <button id="btnMovil" title="Conectar un celular con código QR"><svg class="ic" aria-hidden="true"><use href="#i-celular"/></svg><span class="tl">Celular</span></button>
+    <button id="btnOcultar" title="Ocultar texto (H)"><svg class="ic" aria-hidden="true"><use href="#i-ocultar"/></svg><span class="tl">Ocultar texto</span> <kbd>H</kbd></button>
+    <button id="btnNegro" title="Pantalla negra (B)"><svg class="ic" aria-hidden="true"><use href="#i-negro"/></svg><span class="tl">Negro</span> <kbd>B</kbd></button>
+    <button id="btnLimpiar" class="danger" title="Quitar del aire (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-limpiar"/></svg><span class="tl">Limpiar</span> <kbd>Esc</kbd></button>
+    <button id="btnApagar" class="danger" title="Cerrar el programa (detiene el servidor)"><svg class="ic" aria-hidden="true"><use href="#i-apagar"/></svg></button>
   </div>
 </header>
 
@@ -125,6 +132,18 @@
       <div class="scroll" id="txtGuardados"></div>
     </div>
 
+    <!-- PRESENTACIONES: PowerPoint, PDF o imágenes (cada diapositiva se proyecta a pantalla completa) -->
+    <div class="pane hidden" data-pane="presentaciones">
+      <div class="add-fondo">
+        <button id="btnAddPres" class="primary grow">➕ Añadir presentación</button>
+        <input type="file" id="presFile" accept=".pdf,.pptx,.ppt,.pps,.ppsx,.odp,.jpg,.jpeg,.png,.webp,application/pdf,image/*" multiple hidden>
+      </div>
+      <div id="presProg" class="fondo-prog hidden"><div class="barra"><i></i></div><span></span></div>
+      <p class="hint">Suba un <b>PDF</b>, un <b>PowerPoint</b> (.pptx) o varias <b>imágenes</b>. Haga clic en una presentación para verla en el centro y clic en cada diapositiva para proyectarla. <kbd>↑</kbd><kbd>↓</kbd> pasan de diapositiva.</p>
+      <p class="hint">💡 PowerPoint se convierte solo si este computador tiene Microsoft PowerPoint o LibreOffice. Si no, en PowerPoint use <i>Archivo → Guardar como → PDF</i> (en Canva o Google Presentaciones: <i>Descargar → PDF</i>) y suba el PDF.</p>
+      <div class="scroll" id="presLista"></div>
+    </div>
+
     <!-- FONDOS -->
     <div class="pane hidden" data-pane="fondos">
       <div class="row">
@@ -155,6 +174,27 @@
         <div class="sec-fila" data-sec="cancion"><span class="sec-mini"></span><span class="sec-txt"><b>🎵 Canciones</b><small class="sec-nom"></small></span><button type="button" data-elegir>Elegir…</button><button type="button" data-quitar title="Usar el fondo general">✕</button></div>
         <div class="sec-fila" data-sec="texto"><span class="sec-mini"></span><span class="sec-txt"><b>✏️ Textos y notas</b><small class="sec-nom"></small></span><button type="button" data-elegir>Elegir…</button><button type="button" data-quitar title="Usar el fondo general">✕</button></div>
         <p class="hint">Pulse <b>Elegir…</b> y toque el fondo en la galería. Al proyectar un versículo, una canción o un texto, el fondo cambia solo. Lo que no tenga fondo propio usa el fondo general.</p>
+      </details>
+      <!-- Animación encima (o detrás) del texto: luces, destellos, lenguas de fuego… -->
+      <details class="anim-box" id="animBox">
+        <summary><b>✨ Animación en pantalla</b> <span class="anim-estado" id="animEstado">apagada</span></summary>
+        <div class="anim-grid" id="animGrid"></div>
+        <div class="f"><label>Intensidad <output id="animIntTxt">50</output></label><input type="range" id="animInt" min="5" max="100" value="50"></div>
+        <div class="f2">
+          <div class="f"><label>Velocidad <output id="animVelTxt">1</output></label><input type="range" id="animVel" min="0.3" max="3" step="0.1" value="1"></div>
+          <div class="f"><label>Color</label><input type="color" id="animColor" value="#ffffff"></div>
+        </div>
+        <div class="row">
+          <select id="animCapa" class="grow"><option value="encima">Encima del texto</option><option value="detras">Detrás del texto</option></select>
+          <button type="button" id="animOn" class="primary">▶ Encender</button>
+          <button type="button" id="animOff" class="danger">⏹ Apagar</button>
+        </div>
+        <div class="anim-propias">
+          <div class="row"><b class="grow">Mis animaciones</b><button type="button" id="animSubir">➕ Subir</button><input type="file" id="animFile" accept=".webm,.gif,.png,.apng,.webp,video/webm,image/gif,image/png,image/webp" multiple hidden></div>
+          <div id="animProg" class="fondo-prog hidden"><div class="barra"><i></i></div><span></span></div>
+          <div id="animLista"></div>
+          <p class="hint">Videos <b>.webm con fondo transparente</b>, <b>.gif</b> o <b>.png</b> animados. Se guardan en sus datos (entran en el 💾 Respaldo).</p>
+        </div>
       </details>
       <div class="scroll grid-fondos" id="fondosGrid"></div>
     </div>
@@ -191,6 +231,72 @@
       <div class="scroll" id="iglesiaPane"><div class="hint">Cargando…</div></div>
     </div>
 
+    <!-- MÚSICA DE FONDO: antes del culto, en la ofrenda, en la oración… (suena en el proyector, como los videos) -->
+    <div class="pane hidden" data-pane="musica">
+      <div class="vid-player hidden" id="musPlayer">
+        <div class="vid-cab"><span class="dot live"></span><b id="musNombre"></b></div>
+        <input type="range" id="musBarra" class="vid-barra" min="0" max="1000" step="1" value="0" title="Arrastre para ir a otra parte">
+        <div class="vid-fila">
+          <button id="musAnt" title="Anterior">⏮</button>
+          <button id="musPlay" class="primary">⏸ Pausa</button>
+          <button id="musSig" title="Siguiente">⏭</button>
+          <span class="vid-tiempo" id="musTiempo">0:00 / 0:00</span>
+          <button id="musQuitar" class="danger" title="Parar la música">⏹</button>
+        </div>
+        <div class="vid-fila">
+          <button id="musFade" class="grow" title="Baja el volumen poco a poco y para (por ejemplo, al entrar la oración)">🔉 Bajar suave y parar</button>
+        </div>
+      </div>
+      <div class="vid-fila mus-ajustes">
+        <span title="Volumen">🔊</span><input type="range" id="musVol" class="grow" min="0" max="100" step="1" value="80" title="Volumen"><span class="vid-tiempo" id="musVolTxt">80 %</span>
+      </div>
+      <div class="vid-fila mus-ajustes">
+        <select id="musRepetir" class="grow" title="Qué hacer al terminar una canción">
+          <option value="lista">🔁 Seguir con la siguiente (toda la lista)</option>
+          <option value="una">🔂 Repetir la misma</option>
+          <option value="no">⏹ Parar al final de la lista</option>
+        </select>
+        <label class="vid-chk"><input type="checkbox" id="musAleatorio"> 🔀 Aleatorio</label>
+      </div>
+      <div class="add-fondo">
+        <button id="btnAddMus" class="primary grow">➕ Añadir música</button>
+        <input type="file" id="musFile" accept=".mp3,.m4a,.ogg,.wav,.aac,.flac,.opus,audio/*" multiple hidden>
+      </div>
+      <div id="musProg" class="fondo-prog hidden"><div class="barra"><i></i></div><span></span></div>
+      <p class="hint" id="musAviso">Clic en una canción para que suene. Suena por el computador del <b>proyector</b> (abra 📽 Proyectar). Mientras suena un video con sonido, la música se silencia sola.</p>
+      <div class="scroll" id="musLista"></div>
+    </div>
+
+    <!-- RULETA / SORTEO: actividades de jóvenes, escuela dominical, rifas -->
+    <div class="pane hidden" data-pane="ruleta">
+      <div class="seg juego-seg" id="juegoSeg"><button type="button" data-j="ruleta" class="active"><svg class="ic" aria-hidden="true"><use href="#i-ruleta"/></svg><span>Ruleta</span></button><button type="button" data-j="preguntas"><svg class="ic" aria-hidden="true"><use href="#i-preguntas"/></svg><span>Preguntas bíblicas</span></button></div>
+      <div id="rulBox" class="caja-juego">
+      <label for="rulTitulo">Título</label>
+      <input id="rulTitulo" placeholder="Ej.: ¡Sorteo de jóvenes!">
+      <div class="row">
+        <select id="rulListas" class="grow" title="Listas guardadas"><option value="">— Listas guardadas —</option></select>
+        <button id="rulGuardar" title="Guardar esta lista para otra vez">💾</button>
+        <button id="rulBorrar" class="danger" title="Eliminar la lista guardada">🗑</button>
+      </div>
+      <label for="rulItems">Nombres u opciones <small>(uno por línea)</small></label>
+      <textarea id="rulItems" rows="8" placeholder="María&#10;José&#10;Pedro&#10;Ana"></textarea>
+      <div class="checks">
+        <label><input type="checkbox" id="rulSinRepetir"> No repetir ganadores</label>
+        <label><input type="checkbox" id="rulSonido"> Sonido</label>
+        <label><input type="checkbox" id="rulConfeti"> Confeti</label>
+      </div>
+      <div class="row">
+        <button id="rulMostrar" class="grow">📺 Mostrar en pantalla</button>
+        <button id="rulOcultar">Quitar</button>
+      </div>
+      <button id="rulGirar" class="primary rul-girar">🎡 GIRAR</button>
+      <div class="row"><span class="hint grow" id="rulEstado" style="margin:0"></span><button id="rulReiniciar" title="Vuelve a poner a todos en la ruleta">↺ Reiniciar</button></div>
+      <label>🏆 Ganadores</label>
+      <div class="scroll" id="rulGanadores"></div>
+      </div>
+      <div id="pregBox" class="caja-juego off"><div class="scroll" id="pregPane"></div></div>
+    </div>
+
     <!-- ESTILO -->
     <div class="pane hidden" data-pane="idiomas">
       <h3 class="idi-h">🌐 Idioma del programa</h3>
@@ -215,6 +321,44 @@
     </div>
     <div class="pane hidden" data-pane="estilo">
       <div class="scroll form" id="formEstilo">
+        <h4>🎨 Temas de pantalla</h4>
+        <p class="hint">Un clic cambia la letra, los colores, la zona del texto y cómo entra la letra. Su fondo no cambia.</p>
+        <div id="temasGrid" class="temas-grid"></div>
+        <div class="row"><button type="button" id="btnGuardarTema" class="grow">💾 Guardar mi diseño como tema</button></div>
+        <h4>Zona del texto</h4>
+        <div class="f"><label>Dónde va el texto</label>
+          <select data-k="zona">
+            <option value="centro">Centro (sin zona)</option>
+            <option value="franja">Franja abajo</option>
+            <option value="tarjeta">Tarjeta translúcida</option>
+            <option value="marco">Marco</option>
+            <option value="cine">Cine (bandas negras)</option>
+            <option value="lateral">Panel a la izquierda</option>
+            <option value="titular">Titular arriba</option>
+          </select></div>
+        <div class="zona-ajustes">
+          <div class="f2">
+            <div class="f"><label>Color de la zona</label><input type="color" data-k="zonaColor"></div>
+            <div class="f"><label>Color de acento</label><input type="color" data-k="zonaAcento"></div>
+          </div>
+          <div class="f"><label>Opacidad de la zona <output></output></label><input type="range" min="0" max="100" data-k="zonaOpacidad"></div>
+          <div class="f"><label title="Alto de la franja, del titular o de las bandas; ancho del panel lateral">Tamaño de la zona (%) <output></output></label><input type="range" min="10" max="70" data-k="zonaAlto"></div>
+        </div>
+        <h4>🎬 Entrada de la letra</h4>
+        <div class="f"><label>Cómo aparece la letra en pantalla</label>
+          <select data-k="animLetra">
+            <option value="ninguna">De una vez (sin animación)</option>
+            <option value="lineas">Línea por línea</option>
+            <option value="palabras">Palabra por palabra</option>
+            <option value="maquina">Máquina de escribir</option>
+            <option value="subir">Sube línea a línea</option>
+            <option value="zoom">Zoom</option>
+            <option value="desenfoque">Desenfoque suave</option>
+            <option value="brillo">Brillo dorado</option>
+          </select></div>
+        <div class="f"><label>Velocidad <output></output></label><input type="range" min="0.3" max="3" step="0.1" data-k="animVel"></div>
+        <div class="checks"><label title="Si no se marca, solo las canciones entran animadas"><input type="checkbox" data-k="animTodo"> También la Biblia y los textos</label></div>
+        <p class="hint">Cada canción puede tener su propia entrada: en ✎ Editar → 🎬 Diseño de la canción.</p>
         <h4>Pantalla completa / Proyector</h4>
         <div class="f"><label>Tamaño de la pantalla del proyector</label>
           <select data-k="pantalla">
@@ -288,6 +432,7 @@
       </div>
       <div class="c-actions" id="cActions"></div>
     </div>
+    <div id="karaBar" class="kara hidden"></div>
     <div id="chapters" class="chapters hidden"></div>
     <div class="scroll" id="items"></div>
     <div class="foot-hint">
@@ -775,6 +920,24 @@
       <textarea id="edAc" rows="12" spellcheck="false" placeholder="[G]Algo está ca[D/F#]yendo aquí&#10;Es [Em]tan fuerte so[C]bre mí"></textarea>
       <div class="ed-ac-vista pk-acordes" id="edAcVista"></div>
     </details>
+    <details class="ed-di" id="edDiBox"><summary>🎬 Diseño de la canción <small id="edDiResumen">(como en Estilo)</small></summary>
+      <div class="f2">
+        <div class="f grow"><label>Cómo entra la letra en pantalla</label>
+          <select id="edDiAnim">
+            <option value="">Como en 🎨 Estilo</option>
+            <option value="ninguna">De una vez (sin animación)</option>
+            <option value="lineas">Línea por línea</option>
+            <option value="palabras">Palabra por palabra</option>
+            <option value="maquina">Máquina de escribir</option>
+            <option value="subir">Sube línea a línea</option>
+            <option value="zoom">Zoom</option>
+            <option value="desenfoque">Desenfoque suave</option>
+            <option value="brillo">Brillo dorado</option>
+          </select></div>
+        <div class="f" style="width:150px"><label>Velocidad <output id="edDiVelTxt">1</output></label><input type="range" id="edDiVel" min="0.3" max="3" step="0.1" value="1"></div>
+      </div>
+      <div class="ed-di-vista" id="edDiVista"><div class="ed-di-txt"></div></div>
+    </details>
     <div class="row">
       <button value="cancel" class="grow">Cancelar</button>
       <button id="edBorrar" value="borrar" class="danger hidden">Eliminar</button>
@@ -832,6 +995,20 @@
   </div>
 </dialog>
 
+<!-- Chat entre operadores: el pastor o el director escribe desde su celular a quien maneja el computador -->
+<aside id="chatPanel" class="chat hidden" aria-label="Chat entre operadores">
+  <div class="chat-cab"><b>💬 Chat del equipo</b><span class="grow"></span><button id="chatLimpiar" title="Borrar todos los mensajes">🗑</button><button id="chatCerrar" title="Cerrar">✕</button></div>
+  <div class="chat-msgs" id="chatMsgs" data-no-traducir></div>
+  <div class="chat-rapidos" id="chatRapidos">
+    <button type="button">🙏 Pon la oración</button><button type="button">⏭ Siguiente</button><button type="button">🔊 Sube el volumen</button><button type="button">🔉 Baja el volumen</button><button type="button">✅ Listo</button>
+  </div>
+  <form id="chatForm" class="chat-form">
+    <input id="chatNombre" class="chat-nombre" placeholder="Su nombre" maxlength="30" title="Su nombre (lo ven los demás)">
+    <input id="chatTxt" class="grow" placeholder="Escriba un mensaje…" maxlength="500" autocomplete="off">
+    <button class="primary">Enviar</button>
+  </form>
+</aside>
+
 <div id="toast"></div>
 <footer class="creditos">
   <span class="cr-autor"><img src="/icono-64.png" alt="" width="18" height="18"> Hecho por Sebastian Lopez · IPUC Natania 6° Etapa</span>
@@ -859,5 +1036,8 @@
 <script src="/acordes-panel.js"></script>
 <script src="/buscar.js"></script>
 <script src="/iglesia.js"></script>
+<script src="/escena-salida.js"></script>
+<script src="/escena-panel.js"></script>
+<script src="/juego-panel.js"></script>
 </body>
 </html>

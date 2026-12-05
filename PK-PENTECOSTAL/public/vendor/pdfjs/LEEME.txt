@@ -1,0 +1,1 @@
+pdf.js 4.10.38 (Mozilla, licencia Apache 2.0: ver LICENSE). Lo usa PK-PENTECOSTAL para convertir cada página de un PDF en una diapositiva (pestaña Presentaciones).

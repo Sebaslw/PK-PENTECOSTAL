@@ -39,7 +39,13 @@
     for (const w of palabras || []) {
       if (!w || w.length < 2) continue;
       const patron = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[aeiou]/g, (c) => `[${c}${'áéíóú'['aeiou'.indexOf(c)]}${c === 'u' ? 'ü' : ''}]`).replace(/n/g, '[nñ]').replace(/ /g, '[\\s,.;:¡!¿?«»"\'-]+');
-      try { h = h.replace(new RegExp('(' + patron + ')', 'gi'), '<mark>$1</mark>'); } catch (_) { /* patrón raro: sin resaltar */ }
+      // Solo al comienzo de una palabra («al» no se marca dentro de «tal»); fuera de las etiquetas <mark> ya puestas.
+      // Si la palabra solo aparece dentro de otra (búsqueda por parte de palabra), se marca donde esté.
+      try {
+        const inicio = new RegExp('(?<![\\p{L}\\p{N}])(' + patron + ')(?![^<]*>)', 'giu');
+        const nuevo = h.replace(inicio, '<mark>$1</mark>');
+        h = nuevo !== h ? nuevo : h.replace(new RegExp('(' + patron + ')(?![^<]*>)', 'gi'), '<mark>$1</mark>');
+      } catch (_) { /* patrón raro: sin resaltar */ }
     }
     return h;
   }

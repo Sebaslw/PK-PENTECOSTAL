@@ -1,0 +1,122 @@
+/* PK-PENTECOSTAL · Panel: temas de pantalla, animaciones, diseño de canción y juego de preguntas */
+
+/* ---------- 🎨 Temas ---------- */
+.temas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.tema { position: relative; padding: 0; border-radius: 10px; overflow: hidden; text-align: left; background: #061a36; white-space: normal; display: flex; flex-direction: column; }
+.tema.sel { border-color: var(--warn); box-shadow: 0 0 0 2px rgba(248, 184, 0, .35); }
+.tema-mini { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, #1b4d3e, #0b2a4a 60%, #2a1240); overflow: hidden; container-type: size; }
+.tema-mini .tm-z { position: absolute; box-sizing: border-box; }
+.tema-mini .tm-t { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1; padding: 0 6%; font-size: 9.5cqh; }
+.tema-n { padding: 5px 7px 6px; font-size: 12px; font-weight: 600; line-height: 1.2; }
+.tema-n small { display: block; font-weight: 400; font-size: 10.5px; line-height: 1.25; }
+.tema .tema-borrar { position: absolute; top: 3px; right: 3px; padding: 0 6px; font-size: 11px; line-height: 18px; border-radius: 6px; background: rgba(0, 0, 0, .6); border-color: transparent; }
+.zona-ajustes.off { opacity: .45; }
+
+/* ---------- ✨ Animaciones (pestaña Fondos) ---------- */
+.anim-box { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; margin: 8px 0; background: #061a36; }
+.anim-box > summary { cursor: pointer; padding: 4px 0; display: flex; align-items: center; gap: 8px; list-style: none; }
+.anim-box > summary::-webkit-details-marker { display: none; }
+.anim-box > summary::before { content: '▸'; color: var(--muted); transition: transform .15s; }
+.anim-box[open] > summary::before { transform: rotate(90deg); }
+.anim-estado { margin-left: auto; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; }
+.anim-estado.on { color: #fff; background: var(--live); border-color: var(--live); }
+.anim-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin: 6px 0; }
+.anim-grid button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; white-space: normal; font-size: 11.5px; line-height: 1.15; }
+.anim-grid button span { font-size: 22px; }
+.anim-grid button.sel { border-color: var(--warn); background: #2a2408; }
+.anim-propias { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+.anim-it { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.anim-it:hover { background: var(--panel2); }
+.anim-it.sel { border-color: var(--warn); }
+.anim-it .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.anim-it button { padding: 2px 8px; font-size: 12px; }
+
+/* ---------- 🎬 Diseño de la canción (editor) ---------- */
+.ed-di { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 8px 0; }
+.ed-di > summary { cursor: pointer; }
+.ed-di-vista { margin-top: 8px; aspect-ratio: 16 / 5; border-radius: 8px; background: linear-gradient(135deg, #10304f, #05101f); display: flex; align-items: center; justify-content: center; overflow: hidden; container-type: size; }
+.ed-di-txt { color: #fff; font: 800 13cqh/1.15 Montserrat, 'Segoe UI', sans-serif; text-align: center; text-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+.ed-di-txt .l { display: block; }
+.ed-di-vista .an-lineas .l, .ed-di-vista .an-subir .l, .ed-di-vista .an-zoom .l, .ed-di-vista .an-desenfoque .l, .ed-di-vista .an-brillo .l { animation-fill-mode: both; }
+.ed-di-vista .an-lineas .l { animation-name: anLinea; animation-timing-function: ease-out; }
+.ed-di-vista .an-subir .l { animation-name: anSubir; animation-timing-function: cubic-bezier(.2, 1.25, .4, 1); }
+.ed-di-vista .an-zoom .l { animation-name: anZoom; animation-timing-function: cubic-bezier(.2, 1.35, .4, 1); }
+.ed-di-vista .an-desenfoque .l { animation-name: anBlur; }
+.ed-di-vista .an-brillo .l { animation-name: anBrillo; }
+.ed-di-vista .an-w { display: inline-block; animation: anPal .55s both ease-out; }
+.ed-di-vista .an-c { animation: anLetra .05s both steps(1, end); }
+@keyframes anLinea { from { opacity: 0; transform: translateY(.35em); } to { opacity: 1; transform: none; } }
+@keyframes anSubir { from { opacity: 0; transform: translateY(1.1em); } to { opacity: 1; transform: none; } }
+@keyframes anZoom { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+@keyframes anBlur { from { opacity: 0; filter: blur(.35em); } to { opacity: 1; filter: none; } }
+@keyframes anBrillo { 0% { opacity: 0; } 30% { opacity: 1; text-shadow: 0 0 .45em rgba(255, 236, 170, .95), 0 0 1.1em rgba(255, 200, 80, .6); } 100% { opacity: 1; } }
+@keyframes anPal { from { opacity: 0; transform: translateY(.3em); } to { opacity: 1; transform: none; } }
+@keyframes anLetra { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- 🎮 Juegos ---------- */
+.juego-seg { display: flex; gap: 6px; margin-bottom: 6px; }
+.juego-seg button { flex: 1; }
+.juego-seg button.active { background: var(--acc2); border-color: var(--acc2); color: #fff; }
+.caja-juego { display: contents; }
+.caja-juego.off { display: none; }
+#pregBox:not(.off) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.jp-card { background: #061a36; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.jp-card h4 { margin: 0 0 6px; font-size: 13px; }
+.jp-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+.jp-cats label { margin: 2px 0; color: var(--txt); font-size: 12.5px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.jp-cats small { margin-left: auto; }
+.jp-num { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.jp-estado { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 8px; }
+.jp-estado b { color: var(--warn); }
+.jp-fase { border-radius: 99px; padding: 2px 10px; background: var(--panel2); border: 1px solid var(--line); font-size: 11.5px; }
+.jp-fase.pregunta { background: var(--live); border-color: var(--live); color: #fff; }
+.jp-preg { font-weight: 700; font-size: 14px; margin: 4px 0 6px; }
+.jp-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+.jp-op { border-radius: 8px; padding: 6px 8px; font-size: 12.5px; color: #fff; border: 2px solid transparent; }
+.jp-op.o0 { background: #b71c1c; } .jp-op.o1 { background: #0d47a1; } .jp-op.o2 { background: #8d6200; } .jp-op.o3 { background: #1b5e20; }
+.jp-op.ok { border-color: #fff; box-shadow: 0 0 0 2px var(--ok); }
+.jp-op .jp-c { float: right; font-weight: 700; opacity: .9; }
+.jp-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.jp-acciones .ancho { grid-column: 1 / -1; font-size: 15px; padding: 10px; }
+.jp-eq { display: grid; grid-template-columns: 1fr auto auto auto auto; gap: 4px; align-items: center; margin: 4px 0; }
+.jp-eq .jp-eq-n { display: flex; align-items: center; gap: 6px; font-weight: 600; overflow: hidden; }
+.jp-eq .jp-eq-n i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.jp-eq b { min-width: 46px; text-align: right; font-size: 16px; color: var(--warn); }
+.jp-eq button { padding: 4px 8px; font-size: 12px; }
+.jp-propia { display: flex; gap: 6px; align-items: flex-start; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.jp-propia .grow { min-width: 0; }
+.jp-propia small { display: block; }
+.jp-qr { display: flex; gap: 10px; align-items: center; }
+.jp-qr .jp-qr-svg { width: 96px; height: 96px; background: #fff; border-radius: 8px; padding: 4px; flex: none; }
+.jp-qr svg { width: 100%; height: 100%; display: block; }
+
+/* Columna angosta (portátiles): nada se sale ni se corta */
+#pregPane { overflow-x: hidden; }
+#pregPane .jp-card { min-width: 0; }
+#pregPane input:not([type=checkbox]), #pregPane select, #pregPane textarea { width: 100%; box-sizing: border-box; }
+#pregPane .checks input { width: auto; }
+.jp-cats { grid-template-columns: 1fr; }
+.jp-acciones button { white-space: normal; min-width: 0; line-height: 1.2; padding: 7px 6px; }
+.jp-eq { grid-template-columns: minmax(0, 1fr) auto auto auto auto; }
+.jp-eq .jp-eq-n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jp-qr > div:last-child { min-width: 0; font-size: 12px; }
+.jp-qr code { word-break: break-all; font-size: 11px; }
+.jp-estado { flex-wrap: wrap; }
+/* El cuadro de animaciones abierto se desplaza solo: la galería de fondos sigue visible debajo */
+.anim-box { flex: none; }
+.anim-box[open] { max-height: 52vh; overflow-y: auto; }
+.anim-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+
+/* ---------- Íconos de línea (iconos.js) ---------- */
+.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
+.tabs button, .live-ctrl button { display: inline-flex; align-items: center; gap: 7px; }
+.tabs button .ic { opacity: .85; transition: color .15s, opacity .15s, transform .15s; }
+.tabs button:hover .ic { opacity: 1; transform: translateY(-1px); }
+.tabs button.active .ic { color: #5fb8ff; opacity: 1; }
+.live-ctrl button .ic { width: 17px; height: 17px; }
+#btnNegro.on .ic, #btnOcultar.on .ic { color: var(--warn); }
+#btnApagar { padding-left: 9px; padding-right: 9px; }
+.juego-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.anim-grid button .ic { width: 26px; height: 26px; stroke-width: 1.6; color: #ffd27a; margin-bottom: 2px; }
+.anim-grid button.sel .ic { color: var(--warn); }
+.anim-it .ic { color: var(--muted); }

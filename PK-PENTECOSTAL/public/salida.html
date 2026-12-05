@@ -9,6 +9,8 @@
 <link rel="icon" type="image/png" href="/icono-192.png">
 <link rel="stylesheet" href="/fuentes.css">
 <script src="/letra.js"></script>
+<script src="/qrcode.js"></script>
+<script src="/escena-salida.js"></script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
   body { cursor: none; -webkit-font-smoothing: antialiased; }
@@ -90,6 +92,88 @@
   #ruleta .r-estado { font-size: 3.6cqh; opacity: .75; font-weight: 600; }
   #ruleta .r-lista { font-size: 3cqh; opacity: .7; line-height: 1.5; }
   #ruleta canvas.r-confeti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* ---------- Zona del tema (franja, tarjeta, marco, cine, lateral, titular) ---------- */
+  #zona { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+  #zona.on { opacity: 1; }
+  #zona .zd { position: absolute; box-sizing: border-box; }
+  #zona .esq { position: absolute; width: 5cqh; height: 5cqh; border: max(3px, .5cqh) solid; }
+  #zona .esq.a { top: -1.4cqh; left: -1.4cqh; border-right: 0; border-bottom: 0; }
+  #zona .esq.b { top: -1.4cqh; right: -1.4cqh; border-left: 0; border-bottom: 0; }
+  #zona .esq.c { bottom: -1.4cqh; left: -1.4cqh; border-right: 0; border-top: 0; }
+  #zona .esq.d { bottom: -1.4cqh; right: -1.4cqh; border-left: 0; border-top: 0; }
+  #zona .banda { position: absolute; left: 0; right: 0; background: #000; }
+  #zona .barra-v { position: absolute; left: 0; top: 0; bottom: 0; width: max(5px, .6cqw); }
+  #zona .barra-h { position: absolute; left: 32%; right: 32%; bottom: 9%; height: max(4px, .6cqh); border-radius: 9px; }
+  .slide.full.en-zona .box { margin: auto; }
+  /* ---------- Animaciones encima / detrás del texto ---------- */
+  #anim { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+  #anim.on { opacity: 1; }
+  #anim canvas, #anim .anim-archivo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+  /* ---------- Entrada de la letra ---------- */
+  .txt.an-lineas .l:not(.vacia) { animation: anLinea .75s both ease-out; }
+  .txt.an-subir .l:not(.vacia) { animation: anSubir .75s both cubic-bezier(.2, 1.25, .4, 1); }
+  .txt.an-zoom .l:not(.vacia) { animation: anZoom .75s both cubic-bezier(.2, 1.35, .4, 1); }
+  .txt.an-desenfoque .l:not(.vacia) { animation: anBlur .75s both ease-out; }
+  .txt.an-brillo .l:not(.vacia) { animation: anBrillo 1.6s both ease-out; }
+  .txt .an-w { display: inline-block; animation: anPal .55s both ease-out; }
+  .txt .an-c { animation: anLetra .05s both steps(1, end); }
+  .txt .an-ref { animation: anLinea .6s both ease-out; }
+  @keyframes anLinea { from { opacity: 0; transform: translateY(.35em); } to { opacity: 1; transform: none; } }
+  @keyframes anSubir { from { opacity: 0; transform: translateY(1.1em); } to { opacity: 1; transform: none; } }
+  @keyframes anZoom { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+  @keyframes anBlur { from { opacity: 0; filter: blur(.35em); } to { opacity: 1; filter: none; } }
+  @keyframes anBrillo { 0% { opacity: 0; } 30% { opacity: 1; text-shadow: 0 0 .45em rgba(255,236,170,.95), 0 0 1.1em rgba(255,200,80,.6); } 100% { opacity: 1; } }
+  @keyframes anPal { from { opacity: 0; transform: translateY(.3em); } to { opacity: 1; transform: none; } }
+  @keyframes anLetra { from { opacity: 0; } to { opacity: 1; } }
+  /* ---------- Juego de preguntas bíblicas ---------- */
+  #juego { position: absolute; inset: 0; z-index: 8; opacity: 0; pointer-events: none; transition: opacity .5s; display: flex; flex-direction: column; box-sizing: border-box; padding: 3cqh 4cqw;
+    background: radial-gradient(ellipse at 50% 0%, #1d2f6b 0%, #0b1433 55%, #050915 100%); color: #fff; font-family: 'Montserrat', 'Segoe UI', sans-serif; overflow: hidden; }
+  #juego.on { opacity: 1; }
+  body.con-juego #stage, body.con-juego #zona { opacity: 0; }
+  #juego .j-cab { display: flex; justify-content: space-between; font-size: 3.2cqh; font-weight: 800; opacity: .85; }
+  #juego .j-cat { margin-top: 1.5cqh; align-self: center; font-size: 2.6cqh; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #f5b301; }
+  #juego .j-preg { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; line-height: 1.12; padding: 0 3cqw; text-wrap: balance; text-shadow: 0 .4cqh 1.6cqh rgba(0,0,0,.45); }
+  #juego .j-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqh 1.6cqw; margin-top: 1cqh; }
+  #juego .j-op { position: relative; display: flex; align-items: center; gap: 1.3cqw; min-height: 13cqh; padding: 1.4cqh 2cqw; border-radius: 2cqh; font-weight: 800; box-shadow: 0 1cqh 3cqh rgba(0,0,0,.35); transition: opacity .4s, transform .4s, filter .4s; }
+  #juego .o0 { background: #e53935; } #juego .o1 { background: #1e88e5; } #juego .o2 { background: #e8a000; } #juego .o3 { background: #43a047; }
+  #juego .j-f { font-size: 1.05em; opacity: .85; }
+  #juego .j-l { font-size: .75em; font-weight: 900; background: rgba(0,0,0,.22); border-radius: 1cqh; padding: .15em .45em; }
+  #juego .j-t { flex: 1; line-height: 1.15; }
+  #juego .j-op.mal { opacity: .25; filter: grayscale(.7); transform: scale(.97); }
+  #juego .j-op.ok { transform: scale(1.03); box-shadow: 0 0 0 .6cqh #fff, 0 1cqh 5cqh rgba(255,255,255,.35); }
+  #juego .j-check { font-size: 1.25em; }
+  #juego .j-cnt { position: absolute; right: 1.2cqw; top: -1.6cqh; font-size: 2.6cqh; font-weight: 900; background: #fff; color: #111; padding: .15em .7em; border-radius: 99px; }
+  #juego .j-pie { display: flex; align-items: center; gap: 2cqw; margin-top: 2.4cqh; min-height: 5cqh; }
+  #juego .j-reloj { flex: 1; position: relative; height: 3.4cqh; border-radius: 99px; background: rgba(255,255,255,.15); overflow: hidden; }
+  #juego .j-reloj i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #43a047, #c0ca33); border-radius: inherit; }
+  #juego .j-reloj.poco i { background: linear-gradient(90deg, #e53935, #ff7043); }
+  #juego .j-reloj b { position: absolute; right: 1.2cqw; top: 50%; transform: translateY(-50%); font-size: 2.6cqh; }
+  #juego .j-ref { flex: 1; font-size: 3.2cqh; font-weight: 700; color: #ffe08a; }
+  #juego .j-resp { font-size: 3cqh; font-weight: 800; opacity: .85; }
+  #juego .j-equipos { display: flex; gap: 1.5cqw; justify-content: center; margin-top: 2cqh; flex-wrap: wrap; }
+  #juego .j-eq { display: flex; align-items: center; gap: .8cqw; background: rgba(255,255,255,.08); border-radius: 99px; padding: .6cqh 1.4cqw .6cqh .6cqw; font-size: 2.8cqh; }
+  #juego .j-eq-n { padding: .3em .9em; border-radius: 99px; font-weight: 800; }
+  #juego .j-eq b { font-size: 1.15em; min-width: 2.5em; text-align: right; }
+  #juego .j-equipos.grande { flex-direction: column; align-items: stretch; gap: 1.6cqh; width: min(80cqw, 150cqh); margin: 3cqh auto 0; }
+  #juego .j-equipos.grande .j-eq { border-radius: 2cqh; padding: 1.2cqh 1.4cqw; font-size: 4cqh; }
+  #juego .j-eq-barra { flex: 1; height: 3cqh; background: rgba(255,255,255,.1); border-radius: 99px; overflow: hidden; }
+  #juego .j-eq-barra i { display: block; height: 100%; border-radius: inherit; transition: width .8s; }
+  #juego .j-portada, #juego .j-tabla { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #juego .j-tit { font-size: 11cqh; font-weight: 900; line-height: 1.05; text-shadow: 0 .6cqh 2cqh rgba(0,0,0,.5); }
+  #juego .j-tit.chico { font-size: 7cqh; }
+  #juego .j-sub { font-size: 3.6cqh; opacity: .8; margin-top: 1.2cqh; font-weight: 600; }
+  #juego .j-unete { display: flex; align-items: center; gap: 3cqw; margin-top: 4cqh; background: rgba(255,255,255,.07); border-radius: 3cqh; padding: 2.4cqh 3cqw; }
+  #juego .j-qrcol { display: flex; flex-direction: column; align-items: center; gap: .8cqh; }
+  #juego .j-qr { width: 34cqh; height: 34cqh; background: #fff; border-radius: 2cqh; padding: 1.2cqh; box-sizing: border-box; }
+  #juego .j-qr svg { width: 100%; height: 100%; display: block; }
+  #juego .j-url { font-size: 2.4cqh; opacity: .75; }
+  #juego .j-unete-t { display: flex; flex-direction: column; gap: 1.4cqh; text-align: left; font-size: 3.4cqh; }
+  #juego .j-unete-t b { font-size: 5cqh; }
+  #juego .j-jug { font-weight: 800; color: #ffe08a; }
+  #juego .j-rank { list-style: none; padding: 0; margin: 3cqh 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1cqh 3cqw; width: min(86cqw, 160cqh); font-size: 3.2cqh; }
+  #juego .j-rank li { display: flex; gap: 1cqw; align-items: center; background: rgba(255,255,255,.07); border-radius: 1.4cqh; padding: .8cqh 1.2cqw; }
+  #juego .j-rn { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #juego .j-confeti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -97,9 +181,12 @@
 <div id="bg"></div>
 <div id="dim"></div>
 <div id="media"></div>
+<div id="zona"></div>
+<div id="anim"></div>
 <div id="stage"></div>
 <div id="kbar"><i></i></div>
 <div id="ruleta"></div>
+<div id="juego"></div>
 <div id="negro"></div>
 </div>
 <script>
@@ -121,11 +208,13 @@
   const dim = document.getElementById('dim');
   const stage = document.getElementById('stage');
   const lienzo = document.getElementById('lienzo');
+  const zonaEl = document.getElementById('zona'), animEl = document.getElementById('anim'), juegoEl = document.getElementById('juego');
 
   // ---------- Resolución fija (pantalla LED 3200×1440, 1920×1080…) ----------
   // El contenido se dibuja siempre a esa resolución y se escala para llenar la pantalla:
   // lo que se ve en el monitor del panel es exactamente lo que sale en el LED.
   let resKey = '';
+  if (window.PKEscena) window.PKEscena.iniciar({ suena: MODO === 'pantalla' && qs.get('monitor') !== '1', relojDif: () => relojDif });
   function dimensionar(est) {
     const m = String((est && est.pantalla) || 'auto').match(/^(\d{3,5})x(\d{3,5})$/);
     const usar = m && MODO === 'pantalla' && (ES_PROY || qs.get('monitor') === '1');
@@ -534,6 +623,15 @@
     if (!cabe(cont)) ajustar(txtEl, cont, t, minPx); // red de seguridad: solo si esta diapositiva no cabe
   }
 
+  // Cómo entra la letra: el diseño propio de la canción manda; si no, el del estilo (canciones, o todo si se marcó)
+  function animarLetra(vivo, est, txt) {
+    if (!window.PKEscena || est._sinAnim) return;
+    let a = null;
+    if (vivo.anim && vivo.anim.anim) a = vivo.anim;
+    else if (est.animLetra && est.animLetra !== 'ninguna' && (vivo.tipo === 'cancion' || est.animTodo)) a = { anim: est.animLetra, vel: est.animVel };
+    if (a) window.PKEscena.animarLetra(txt, a.anim, a.vel);
+  }
+
   function construir(vivo, est) {
     const slide = document.createElement('div');
     const escala = (lienzo.clientHeight || innerHeight) / 1080;
@@ -550,10 +648,20 @@
       const box = document.createElement('div');
       box.className = 'box';
       const m = est.margen ?? 6;
-      // Posición vertical: positivo = sube, negativo = baja. El cuadro se reduce para no salirse de la pantalla.
-      const pv = Math.max(-30, Math.min(30, +est.posicionV || 0));
-      slide.style.top = -pv + 'cqh'; slide.style.bottom = pv + 'cqh';
-      Object.assign(box.style, { width: (100 - m * 2) + 'cqw', height: Math.max(10, 100 - m * 2 - Math.abs(pv) * 2) + 'cqh', textAlign: est.alineacion, color: est.color,
+      // Tema con zona (franja, tarjeta, marco…): el texto va dentro de esa zona
+      const geo = window.PKEscena ? window.PKEscena.geometria(est) : null;
+      let bw, bh;
+      if (geo) {
+        Object.assign(slide.style, { top: geo.t + 'cqh', bottom: geo.b + 'cqh', left: geo.l + 'cqw', right: geo.r + 'cqw' });
+        slide.classList.add('en-zona');
+        bw = `calc(100% - ${geo.px * 2}cqw)`; bh = `calc(100% - ${geo.py * 2}cqh)`;
+      } else {
+        // Posición vertical: positivo = sube, negativo = baja. El cuadro se reduce para no salirse de la pantalla.
+        const pv = Math.max(-30, Math.min(30, +est.posicionV || 0));
+        slide.style.top = -pv + 'cqh'; slide.style.bottom = pv + 'cqh';
+        bw = (100 - m * 2) + 'cqw'; bh = Math.max(10, 100 - m * 2 - Math.abs(pv) * 2) + 'cqh';
+      }
+      Object.assign(box.style, { width: bw, height: bh, textAlign: est.alineacion, color: est.color,
         fontFamily: `'${est.fuente}', 'Arial Black', Arial, sans-serif`, fontWeight: est.peso || (est.negrita ? 700 : 400), lineHeight: est.interlineado || 1.18,
         textShadow: sombraCss(est.sombra, est.contorno), textTransform: est.mayusculas ? 'uppercase' : 'none' });
       const txt = document.createElement('div');
@@ -569,6 +677,7 @@
         ref.className = 'ref'; ref.style.color = est.refColor; ref.textContent = vivo.ref;
         txt.appendChild(ref);
       }
+      animarLetra(vivo, est, txt);
       box.appendChild(txt); slide.appendChild(box); stage.appendChild(slide);
       slide._fit = vivo.tipo === 'cancion' ? () => ajustarCancion(est, txt, box, (est.tamMax || 160) * escala, 14)
         : () => ajustarIgual(vivo, est, txt, box, (est.tamMax || 160) * escala, 14);
@@ -595,6 +704,7 @@
       const txt = document.createElement('div');
       txt.className = 'txt';
       txt.innerHTML = formatear(vivo.texto);
+      animarLetra(vivo, est, txt);
       wrap.appendChild(txt); card.appendChild(wrap); slide.appendChild(card); stage.appendChild(slide);
       slide._fit = vivo.tipo === 'cancion' ? () => ajustarCancion(Object.assign({ lineasMax: est.lineasMax, letrasRenglon: est.letrasRenglon }, o), txt, wrap, (o.tamMax || 54) * escala, 12)
         : () => ajustarIgual(vivo, est, txt, wrap, (o.tamMax || 54) * escala, 12);
@@ -634,13 +744,19 @@
     aplicarMedia(st.media || null);
     aplicarMusica(st.musica || null);
     aplicarRuleta(st.ruleta || null);
+    if (window.PKEscena) {
+      const hayTexto = !!(st.vivo && st.vivo.texto && !st.vivo.imagen) && !st.ocultarTexto;
+      window.PKEscena.zona(zonaEl, st.estilo || {}, hayTexto, MODO);
+      window.PKEscena.animacion(animEl, st.animacion || null, MODO);
+      window.PKEscena.juego(juegoEl, MODO === 'pantalla' ? st.juego || null : null);
+    }
     kara = st.vivo && st.vivo.kara ? st.vivo.kara : null; barraKaraoke();
     const id = st.vivo ? st.vivo.id : null;
     const estKey = JSON.stringify(st.estilo);
     if (id !== ultimoId || estKey !== ultimoEstiloKey) {
       const soloEstilo = id === ultimoId;
       ultimoId = id; ultimoEstiloKey = estKey;
-      const est = soloEstilo ? { ...st.estilo, transicion: 0 } : st.estilo;
+      const est = soloEstilo ? { ...st.estilo, transicion: 0, _sinAnim: true } : st.estilo;
       mostrar(st.vivo, est);
     }
     last = st;

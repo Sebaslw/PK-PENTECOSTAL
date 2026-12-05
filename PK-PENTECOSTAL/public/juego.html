@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1433">
+<title>PK-PENTECOSTAL · Juego bíblico</title>
+<link rel="icon" type="image/png" href="/icono-192.png">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: radial-gradient(ellipse at 50% 0%, #1d2f6b 0%, #0b1433 60%, #050915 100%) fixed; color: #fff; font: 16px/1.35 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: rgba(0,0,0,.25); }
+  header img { width: 28px; height: 28px; }
+  header .tit { flex: 1; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header .pts { font-weight: 800; color: #ffe08a; white-space: nowrap; }
+  main { flex: 1; display: flex; flex-direction: column; padding: 16px; gap: 14px; max-width: 640px; width: 100%; margin: 0 auto; }
+  .centro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+  .grande { font-size: 26px; font-weight: 800; line-height: 1.2; }
+  .sub { opacity: .8; }
+  .emoji { font-size: 64px; line-height: 1; }
+  input, select { width: 100%; font: inherit; font-size: 18px; padding: 14px; border-radius: 12px; border: 2px solid #2b4a86; background: #0a1838; color: #fff; outline: none; }
+  input:focus, select:focus { border-color: #f5b301; }
+  button { font: inherit; border: 0; border-radius: 14px; cursor: pointer; color: #fff; touch-action: manipulation; }
+  .btn { width: 100%; padding: 16px; font-size: 19px; font-weight: 800; background: #f5b301; color: #1a1200; }
+  .btn:disabled { opacity: .5; }
+  .preg { font-size: 19px; font-weight: 700; text-align: center; }
+  .ops { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 300px; }
+  .op { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px 8px; font-size: 16px; font-weight: 700; line-height: 1.2; box-shadow: 0 6px 18px rgba(0,0,0,.35); transition: transform .12s, opacity .3s; }
+  .op:active { transform: scale(.96); }
+  .op .f { font-size: 34px; }
+  .o0 { background: #e53935; } .o1 { background: #1e88e5; } .o2 { background: #e8a000; } .o3 { background: #43a047; }
+  .op.elegida { outline: 4px solid #fff; }
+  .ops.enviado .op:not(.elegida) { opacity: .3; }
+  .reloj { height: 8px; border-radius: 99px; background: rgba(255,255,255,.15); overflow: hidden; }
+  .reloj i { display: block; height: 100%; background: #c0ca33; transition: width .25s linear; }
+  .ok { color: #9ccc65; } .mal { color: #ff8a80; }
+  .equipo { display: inline-block; padding: 3px 12px; border-radius: 99px; font-weight: 700; font-size: 14px; }
+  .error { color: #ff8a80; min-height: 1.3em; text-align: center; }
+  footer { text-align: center; font-size: 12px; opacity: .55; padding: 10px; }
+</style>
+</head>
+<body>
+<header><img src="/icono-64.png" alt=""><span class="tit" id="tit">Juego bíblico</span><span class="pts" id="pts"></span></header>
+<main id="main"><div class="centro"><div class="emoji">⏳</div><div class="sub">Conectando…</div></div></main>
+<footer>PK-PENTECOSTAL · 🎮 Juego bíblico</footer>
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const EN = /^en/i.test(navigator.language || '');
+  const T = (es, en) => (EN ? en : es);
+  const FORMAS = ['▲', '◆', '●', '■'];
+  const K = 'pkj';
+  let yo = null, J = null, relojDif = 0, elegida = null, raf = 0, vistaKey = '';
+  const guardado = () => { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (_) { return null; } };
+  const guardar = (v) => { try { localStorage.setItem(K, JSON.stringify(v)); } catch (_) { /* modo privado */ } };
+
+  async function post(url, body) {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(d.error || r.statusText); e.datos = d; throw e; }
+    return d;
+  }
+  async function quienSoy() {
+    const g = guardado();
+    try {
+      const d = await (await fetch('/api/juego/yo?token=' + encodeURIComponent((g && g.token) || ''), { cache: 'no-store' })).json();
+      yo = d.dentro ? { ...d, token: g.token } : { dentro: false, equipos: d.equipos || [], abierto: d.abierto };
+    } catch (_) { /* sin conexión: se reintenta con el próximo estado */ }
+    pintar(true);
+  }
+  function formUnirse() {
+    const eqs = (yo && yo.equipos) || [];
+    const g = guardado();
+    $('#main').innerHTML = `<div class="centro"><div class="emoji">🎮</div><div class="grande">${esc((J && J.titulo) || T('Juego bíblico', 'Bible game'))}</div><div class="sub">${T('Escriba su nombre para jugar', 'Type your name to play')}</div></div>
+      <input id="nom" maxlength="24" autocomplete="nickname" placeholder="${T('Su nombre', 'Your name')}" value="${esc((g && g.nombre) || '')}">
+      ${eqs.length ? `<select id="eq">${eqs.map((e, i) => `<option value="${i}">${esc(e.nombre)}</option>`).join('')}</select>` : ''}
+      <button class="btn" id="entrar">${T('¡Entrar!', 'Join!')}</button><div class="error" id="err"></div>`;
+    const entrar = async () => {
+      const nombre = $('#nom').value.trim();
+      if (nombre.length < 2) { $('#err').textContent = T('Escriba su nombre', 'Type your name'); return; }
+      $('#entrar').disabled = true;
+      try {
+        const d = await post('/api/juego/unirse', { nombre, equipo: $('#eq') ? +$('#eq').value : 0 });
+        guardar({ token: d.token, nombre, partida: d.partida });
+        await quienSoy();
+      } catch (e) { $('#err').textContent = e.message; $('#entrar').disabled = false; }
+    };
+    $('#entrar').addEventListener('click', entrar);
+    $('#nom').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
+  }
+  function centro(emoji, grande, sub) { $('#main').innerHTML = `<div class="centro"><div class="emoji">${emoji}</div><div class="grande">${grande}</div><div class="sub">${sub || ''}</div></div>`; }
+  function relojTick() {
+    raf = 0;
+    const r = $('#reloj'); if (!r || !J || J.fase !== 'pregunta') return;
+    const resta = Math.max(0, J.dur - (Date.now() + relojDif - J.inicio) / 1000);
+    r.style.width = (resta / J.dur * 100) + '%';
+    r.style.background = resta <= 5 ? '#ff7043' : '#c0ca33';
+    if (resta > 0) raf = requestAnimationFrame(relojTick);
+  }
+  function pintar(forzar) {
+    $('#tit').textContent = (J && J.titulo) || T('Juego bíblico', 'Bible game');
+    $('#pts').textContent = yo && yo.dentro ? `⭐ ${yo.puntos}` : '';
+    if (!J || !J.fase) { vistaKey = ''; return centro('🙏', T('Todavía no hay un juego', 'No game yet'), T('Espere a que empiece en la pantalla', 'Wait for it to start on the screen')); }
+    if (!J.publico) { vistaKey = ''; return centro('📺', T('Este juego es por equipos', 'This game is played in teams'), T('Siga la pantalla', 'Watch the screen')); }
+    if (!yo) return;
+    if (!yo.dentro) { if (vistaKey !== 'unirse') { vistaKey = 'unirse'; formUnirse(); } return; }
+    const key = JSON.stringify([J.fase, J.n, J.correcta, yo.respuesta, yo.puntos]);
+    if (key === vistaKey && !forzar) return;
+    vistaKey = key;
+    const eq = yo.equipo >= 0 && yo.equipos[yo.equipo] ? `<span class="equipo" style="background:${esc(yo.equipos[yo.equipo].color)}">${esc(yo.equipos[yo.equipo].nombre)}</span>` : '';
+    if (J.fase === 'portada') return centro('✅', `${T('¡Listo', 'Ready')}, ${esc(yo.nombre)}!`, `${eq}<br>${T('Espere la primera pregunta', 'Wait for the first question')}`);
+    if (J.fase === 'pregunta') {
+      const q = J.pregunta || { p: '', o: [] };
+      const ya = yo.qid === q.qid && yo.respuesta != null ? yo.respuesta : (elegida && elegida.qid === q.qid ? elegida.i : null);
+      $('#main').innerHTML = `<div class="reloj"><i id="reloj"></i></div><div class="preg">${esc(q.p)}</div>
+        <div class="ops${ya != null ? ' enviado' : ''}">${q.o.map((o, i) => `<button class="op o${i}${ya === i ? ' elegida' : ''}" data-i="${i}"><span class="f">${FORMAS[i]}</span>${esc(o)}</button>`).join('')}</div>
+        <div class="sub" style="text-align:center">${ya != null ? T('✔ Respuesta enviada. Espere…', '✔ Answer sent. Wait…') : T('Toque su respuesta', 'Tap your answer')}</div><div class="error" id="err"></div>`;
+      if (ya == null) $('#main').querySelector('.ops').addEventListener('click', async (e) => {
+        const b = e.target.closest('.op'); if (!b || elegida && elegida.qid === q.qid) return;
+        elegida = { qid: q.qid, i: +b.dataset.i };
+        b.classList.add('elegida'); b.parentElement.classList.add('enviado');
+        try { if (e.isTrusted && navigator.userActivation && navigator.userActivation.isActive && navigator.vibrate) navigator.vibrate(30); } catch (_) { /* nada */ }
+        try { await post('/api/juego/responder', { token: yo.token, qid: q.qid, i: +b.dataset.i }); yo.respuesta = +b.dataset.i; yo.qid = q.qid; }
+        catch (er) { $('#err').textContent = er.message; if (er.datos && er.datos.salir) { guardar(null); quienSoy(); } }
+        vistaKey = ''; pintar();
+      });
+      cancelAnimationFrame(raf); relojTick();
+      return;
+    }
+    if (J.fase === 'respuesta') {
+      const q = J.pregunta || { o: [] };
+      const mia = yo.qid === q.qid ? yo.respuesta : null;
+      if (mia == null) return centro('⌛', T('No alcanzó a responder', 'You did not answer'), `${T('Era', 'It was')}: <b>${esc(q.o[J.correcta])}</b>`);
+      if (mia === J.correcta) return centro('🎉', `<span class="ok">${T('¡Correcto!', 'Correct!')}</span>`, `+${yo.ganados} ${T('puntos', 'points')} · ${T('puesto', 'place')} ${yo.puesto} ${T('de', 'of')} ${yo.de}`);
+      return centro('😅', `<span class="mal">${T('Incorrecto', 'Wrong')}</span>`, `${T('Era', 'It was')}: <b>${esc(q.o[J.correcta])}</b>${q.ref ? `<br>📖 ${esc(q.ref)}` : ''}`);
+    }
+    if (J.fase === 'tabla') return centro('🏆', `${yo.puntos} ${T('puntos', 'points')}`, `${T('Va en el puesto', 'You are in place')} ${yo.puesto} ${T('de', 'of')} ${yo.de}`);
+    if (J.fase === 'final') return centro(yo.puesto === 1 ? '🥇' : yo.puesto === 2 ? '🥈' : yo.puesto === 3 ? '🥉' : '🙌', `${T('¡Gracias por jugar!', 'Thanks for playing!')}`, `${yo.puntos} ${T('puntos', 'points')} · ${T('puesto', 'place')} ${yo.puesto} ${T('de', 'of')} ${yo.de}`);
+  }
+  let faseKey = '';
+  function conectar() {
+    const es = new EventSource('/api/eventos');
+    es.addEventListener('estado', (e) => {
+      const st = JSON.parse(e.data);
+      if (st.ahora) relojDif = st.ahora - Date.now();
+      J = st.juego && st.juego.fase ? st.juego : null;
+      // Juego nuevo: hay que volver a entrar
+      const g = guardado();
+      if (J && g && g.partida && g.partida !== J.id) { guardar({ nombre: g.nombre }); yo = null; }
+      const fk = J ? JSON.stringify([J.id, J.fase, J.n, J.equipos && J.equipos.length]) : '';
+      if (fk !== faseKey || !yo) { faseKey = fk; quienSoy(); } else pintar();
+    });
+  }
+  if (/^en/i.test(navigator.language || '')) document.documentElement.lang = 'en';
+  conectar();
+})();
+</script>
+</body>
+</html>

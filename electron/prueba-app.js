@@ -57,11 +57,15 @@ const get = async (port, p) => { const r = await fetch(`http://127.0.0.1:${port}
     const panel = await get(port, '/?quedarse=1');
     ok(panel.code === 200 && /PK-PENTECOSTAL/.test(panel.text), 'El panel se sirve');
     // Funciones de la actualización de noviembre 2026: sus archivos vienen dentro del programa compilado
-    ok(/id="secFondos"/.test(panel.text) && /btnTxtNueva/.test(panel.text), 'El panel trae notas guardadas y fondo por sección');
+    ok(/data-tab="presentaciones"/.test(panel.text) && /extras\.js/.test(panel.text), 'El panel trae Presentaciones, Música, Ruleta y Chat');
     const notas = await get(port, '/api/notas');
     ok(notas.code === 200 && /Orden del culto/.test(notas.text), 'Notas guardadas de fábrica');
     const sal = await get(port, '/api/salmos-titulos?v=RV1960');
     ok(sal.code === 200 && /Salmo de David/.test(sal.text), 'Títulos de los Salmos incluidos');
+    const pdfjs = await get(port, '/vendor/pdfjs/pdf.worker.min.mjs');
+    ok(pdfjs.code === 200 && pdfjs.text.length > 500000, 'Lector de PDF (pdf.js) incluido');
+    const stg = JSON.parse((await get(port, '/api/stingers')).text);
+    ok(stg.recursos.sonidos.includes('PK Entrada.wav'), `Sonidos de fábrica para los stingers: ${stg.recursos.sonidos.length}`);
     const log = path.join(datos, 'BSPK', 'logs', 'escritorio.log');
     ok(fs.existsSync(log), 'La app de escritorio escribió su registro');
     if (fs.existsSync(log)) console.log('    · ' + fs.readFileSync(log, 'utf8').split('\n').filter((l) => /Inicio|\[act\]|listo/.test(l)).slice(0, 4).join('\n    · '));

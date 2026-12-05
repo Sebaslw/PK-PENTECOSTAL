@@ -153,7 +153,7 @@ const urlProyector = () => (webActiva ? `http://proyector.${DOMINIO}${sufijoWeb(
 let almacenPendiente = null;
 const APP_NOMBRE = 'PK-PENTECOSTAL';
 // Desde el código fuente (.zip) se lee del package.json del proyecto, para que no se quede en una versión vieja
-const APP_VERSION = process.env.PK_VERSION || (() => { try { return require(path.join(__dirname, '..', 'package.json')).version; } catch (_) { return '2.3.0'; } })();
+const APP_VERSION = process.env.PK_VERSION || (() => { try { return require(path.join(__dirname, '..', 'package.json')).version; } catch (_) { return '2.3.90'; } })();
 const ABRIR = process.argv.includes('--abrir');
 
 if (parseInt(process.versions.node, 10) < 16) {
@@ -196,6 +196,12 @@ const DEFAULT_STYLE = {
   fondosSeccion: { on: false, biblia: null, cancion: null, texto: null },
   fondo: { tipo: 'imagen', valor: '/fondos/IMAGENES/Bokeh%20verde.png' },
   transicion: 400,
+  // Tema de pantalla (lib/escena.js): zona donde va el texto y su decoración
+  //   centro (como siempre) · franja (banda abajo) · tarjeta (cuadro translúcido) · marco · cine (bandas negras)
+  //   lateral (panel a la izquierda) · titular (texto arriba, como un titular)
+  tema: '', zona: 'centro', zonaColor: '#000000', zonaOpacidad: 55, zonaAcento: '#f5b301', zonaAlto: 34,
+  // Cómo entra la letra: en canciones (si la canción no tiene su propio diseño) y, si se marca, en todo
+  animLetra: 'ninguna', animVel: 1, animTodo: false,
   // Tercio inferior para OBS
   obs: {
     posicion: 'abajo', ancho: 90, altoMax: 30, tamMax: 54, fuente: 'Lato',
@@ -291,6 +297,10 @@ try {
     ...(saved.almacenMigrado ? { almacenMigrado: true } : {}),
     // Perfil de la congregación (lib/iglesia.js)
     ...(saved.perfil && typeof saved.perfil === 'object' ? { perfil: saved.perfil } : {}),
+    // Temas de pantalla guardados y ajustes del juego (lib/escena.js, lib/juego.js)
+    ...(Array.isArray(saved.temas) ? { temas: saved.temas } : {}),
+    ...(saved.animacion && typeof saved.animacion === 'object' ? { animacion: saved.animacion } : {}),
+    ...(saved.juego && typeof saved.juego === 'object' ? { juego: saved.juego } : {}),
   };
 } catch (_) { /* primera ejecución */ }
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -430,7 +440,7 @@ function vista(n) {
   if (n === 1) return { ...state, visor: 1, ahora: Date.now() };
   const v = visor(n);
   // Música y ruleta suenan y se ven solo en el visor 1 (si no, con dos proyectores sonaría doble)
-  return { ...state, musica: null, ruleta: { ...state.ruleta, visible: false }, vivo: v.vivo, negro: v.negro, ocultarTexto: v.ocultarTexto, media: v.media, estilo: v.estilo, visor: n, ahora: Date.now() };
+  return { ...state, musica: null, ruleta: { ...state.ruleta, visible: false }, juego: { visible: false }, vivo: v.vivo, negro: v.negro, ocultarTexto: v.ocultarTexto, media: v.media, estilo: v.estilo, visor: n, ahora: Date.now() };
 }
 
 const clients = new Set();
@@ -564,7 +574,7 @@ const CANC_ALT = (() => {
   const base = path.resolve(process.env.PK_CANC_ALT || path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'PK-PENTECOSTAL', 'cancioneros-guardados'));
   return base === path.resolve(DIRS.cancioneros) ? null : base;
 })();
-for (const d of [DIRS.cancioneros, CANC_ALT]) if (d) { limpiarTemporales(d); limpiarTemporales(path.join(d, 'traducciones')); limpiarTemporales(path.join(d, 'acordes')); }
+for (const d of [DIRS.cancioneros, CANC_ALT]) if (d) { limpiarTemporales(d); limpiarTemporales(path.join(d, 'traducciones')); limpiarTemporales(path.join(d, 'acordes')); limpiarTemporales(path.join(d, 'disenos')); }
 // Ruta dentro de cancioneros/ (o de CANC_ALT si allí hay una copia editada). rel = "Mi Cancionero.js"
 function rutaCanc(rel) {
   const f = path.join(DIRS.cancioneros, rel);
@@ -642,6 +652,31 @@ function guardarAcordes(name, id, ac) {
   escribirCanc(path.join('acordes', name + '.json'), JSON.stringify(todos, null, 1));
   songbookCache.delete(name); gzipCache.delete('cancionero:' + name);
 }
+// Diseño de cada canción: cancioneros/disenos/<cancionero>.json = { id: { anim, vel } }
+// anim = cómo entra la letra en pantalla (línea por línea, palabra por palabra, máquina de escribir…)
+const ANIMS_LETRA = ['ninguna', 'lineas', 'palabras', 'maquina', 'subir', 'zoom', 'desenfoque', 'brillo'];
+function disenosPath(name) {
+  if (!name || /[\\/]/.test(name)) return null;
+  return rutaCanc(path.join('disenos', name + '.json'));
+}
+function leerDisenos(name) {
+  const f = disenosPath(name);
+  try { return f && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')) : {}; } catch (_) { return {}; }
+}
+function limpiarDiseno(di) {
+  if (!di || typeof di !== 'object' || !ANIMS_LETRA.includes(di.anim)) return null;
+  const vel = Math.max(0.3, Math.min(3, +di.vel || 1));
+  return { anim: di.anim, vel: Math.round(vel * 10) / 10 };
+}
+function guardarDiseno(name, id, di) {
+  if (!disenosPath(name)) return;
+  const todos = leerDisenos(name);
+  const limpio = limpiarDiseno(di);
+  if (JSON.stringify(todos[id] || null) === JSON.stringify(limpio)) return;
+  if (limpio) todos[id] = limpio; else delete todos[id];
+  escribirCanc(path.join('disenos', name + '.json'), JSON.stringify(todos, null, 1));
+  songbookCache.delete(name); gzipCache.delete('cancionero:' + name);
+}
 const mtimeDe = (f) => { try { return f && fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0; } catch (_) { return 0; } };
 
 // ---------------------------------------------------------------- Traductor automático (sin internet)
@@ -702,7 +737,7 @@ const songbookCache = new Map(); // nombre -> { mtime, json } (se relee solo si 
 function loadSongbookCached(name) {
   const f = songbookPath(name);
   if (!f || !fs.existsSync(f)) return null;
-  const mtime = fs.statSync(f).mtimeMs + '|' + mtimeDe(tradPath(name)) + '|' + mtimeDe(acordesPath(name));
+  const mtime = fs.statSync(f).mtimeMs + '|' + mtimeDe(tradPath(name)) + '|' + mtimeDe(acordesPath(name)) + '|' + mtimeDe(disenosPath(name));
   const c = songbookCache.get(name);
   if (c && c.mtime === mtime) return c;
   const songs = loadSongbook(name);
@@ -721,6 +756,7 @@ function loadSongbook(name) {
   const arr = Array.isArray(ctx.__r) ? ctx.__r : [];
   const tr = leerTraducciones(name);
   const ac = leerAcordes(name);
+  const di = leerDisenos(name);
   return arr.filter((s) => s && typeof s === 'object').map((s) => {
     const id = String(s.id ?? ''), t = tr[id];
     return {
@@ -728,6 +764,7 @@ function loadSongbook(name) {
       tono: String(s.tono ?? ''), estilo: String(s.estilo ?? '0'),
       ...(t && t.le ? { tien: String(t.ti || ''), leen: String(t.le), ...(t.auto ? { enauto: true } : {}) } : {}),
       ...(typeof ac[id] === 'string' && ac[id] ? { ac: ac[id] } : {}),
+      ...(limpiarDiseno(di[id]) ? { di: limpiarDiseno(di[id]) } : {}),
     };
   });
 }
@@ -866,7 +903,8 @@ function stingersDeFabrica() {
   const logo = (y, w) => ({ id: 'logo', type: 'image', src: '/logo-ipuc.webp', x: 50, y, w, opacity: 100, in: 'zoom', out: 'zoom', role: 'logo' });
   const base = (id, name, style, color1, color2, effects, inTime = 800, outTime = 700) => ({
     id, name, mode: 'hold', style, color1, color2, inTime, outTime, logo: '/logo-ipuc.webp', effects,
-    soundIn: null, soundOut: null,
+    soundIn: { src: 'lib:sonidos/PK Entrada.wav', name: 'PK Entrada.wav', volume: 70, offset: 0 },
+    soundOut: { src: 'lib:sonidos/PK Salida.wav', name: 'PK Salida.wav', volume: 60, offset: 0 },
     elements: [logo(42, 22), txt('t1', 'IPUC NATANIA 6° ETAPA', 76, 54, '#ffffff', 'letras'), txt('t2', 'Zona Especial Misionera', 83, 30, '#f2dc9b', 'maquina')],
   });
   return [
@@ -1333,6 +1371,9 @@ async function rutasOverlays(req, res, p, url) {
 // Presentaciones, música de fondo, karaoke, ruleta, chat entre operadores, notas y títulos de los Salmos
 const EXTRAS = require('./lib/extras')({ state, config, saveConfig, broadcast, readBody, sendJSON, serveFile, safeJoin, BSPK, RES_ROOT, APP_DIR, OBS_LIB, clients });
 // Buscador global, asistencia, perfil de la congregación y vista de músicos (actualización de diciembre 2026)
+// Animaciones encima del texto, temas de pantalla y juego de preguntas bíblicas
+const ESCENA = require('./lib/escena')({ state, config, saveConfig, broadcast, readBody, sendJSON, serveFile, safeJoin, BSPK });
+const JUEGO = require('./lib/juego')({ state, config, saveConfig, broadcast, readBody, sendJSON, BSPK, APP_DIR });
 const IGLESIA = require('./lib/iglesia')({ state, config, saveConfig, broadcast, readBody, sendJSON, BSPK, listBibles, loadBible, listSongbooks, loadSongbookCached });
 
 // ---------------------------------------------------------------- Rutas
@@ -1367,7 +1408,7 @@ async function handle(req, res) {
   // --- Celular: vinculación por QR
   const equipo = esEquipo(req);
   const claveOk = equipo || claveValida(req.headers['x-pk-clave']);
-  if (p.startsWith('/api/') && req.method !== 'GET' && req.method !== 'HEAD' && !claveOk) {
+  if (p.startsWith('/api/') && req.method !== 'GET' && req.method !== 'HEAD' && !claveOk && !JUEGO.libre(p)) {
     return sendJSON(res, { error: 'Este teléfono no está vinculado. Escanee el código QR del panel del computador.', vincular: true }, 403);
   }
   if (p === '/api/movil/estado') return sendJSON(res, { equipo, vinculado: claveOk });
@@ -1445,6 +1486,8 @@ async function handle(req, res) {
         v.vivo.cancion = { libro: String(b.vivo.cancion.libro).slice(0, 120), id: String(b.vivo.cancion.id).slice(0, 40) };
         if (Number.isInteger(b.vivo.diapo) && b.vivo.diapo >= 0) v.vivo.diapo = b.vivo.diapo;
       }
+      // Animación de la letra propia de esta canción (diseño de la canción)
+      if (b.vivo.anim && typeof b.vivo.anim === 'object' && /^[a-z]{3,12}$/.test(String(b.vivo.anim.anim))) v.vivo.anim = { anim: String(b.vivo.anim.anim), vel: Math.max(0.3, Math.min(3, +b.vivo.anim.vel || 1)) };
       v.ocultarTexto = false;
       if (b.vivo.tipo === 'biblia' && b.vivo.ref) {
         config.historial = [{ ref: b.vivo.ref, texto: b.vivo.texto, t: Date.now() }, ...config.historial.filter((h) => h.ref !== b.vivo.ref)].slice(0, 60);
@@ -1650,6 +1693,9 @@ async function handle(req, res) {
           catch (e) { console.log('  No se pudo guardar la traducción: ' + e.message); } // la canción en español ya quedó guardada
           try { if (b.ac !== undefined) await enFilaCanc(() => guardarAcordes(name, song.id, b.ac)); }
           catch (e) { console.log('  No se pudieron guardar los acordes: ' + e.message); }
+          try { if (b.di !== undefined) await enFilaCanc(() => guardarDiseno(name, song.id, b.di)); }
+          catch (e) { console.log('  No se pudo guardar el diseño: ' + e.message); }
+          if (b.di !== undefined && limpiarDiseno(b.di)) song.di = limpiarDiseno(b.di);
           if (b.ac !== undefined && String(b.ac).trim() && /\[[^\]\n]{1,16}\]/.test(b.ac)) song.ac = String(b.ac).replace(/\r\n?/g, '\n').replace(/^\n+|\s+$/g, '');
           if (!String(b.leen || '').trim()) traducirCancionLuego(name, song);
         }
@@ -1662,6 +1708,7 @@ async function handle(req, res) {
       try {
         await enFilaCanc(() => saveSongbook(name, (loadSongbook(name) || []).filter((s) => s.id !== id)));
         try { if (leerAcordes(name)[id]) await enFilaCanc(() => guardarAcordes(name, id, '')); } catch (_) { /* la canción ya se borró */ }
+        try { if (leerDisenos(name)[id]) await enFilaCanc(() => guardarDiseno(name, id, null)); } catch (_) { /* la canción ya se borró */ }
         return sendJSON(res, { ok: true });
       } catch (e) { return sendJSON(res, { error: e.message }, 500); }
     }
@@ -1680,6 +1727,8 @@ async function handle(req, res) {
   }
   { const r = await EXTRAS.rutas(req, res, p, url, equipo); if (r !== false) return; }
   { const r = await IGLESIA.rutas(req, res, p, url, equipo); if (r !== false) return; }
+  { const r = await ESCENA.rutas(req, res, p, url, equipo); if (r !== false) return; }
+  { const r = await JUEGO.rutas(req, res, p, url, equipo); if (r !== false) return; }
   if (/^\/api\/(laterales|cuenta|bspk\/|actualizacion)/.test(p)) { const r = await rutasIdeas(req, res, p, url, equipo); if (r !== false) return; }
   if (p.startsWith('/api/overlays')) { const r = await rutasOverlays(req, res, p, url); if (r !== false) return; }
   if (p.startsWith('/api/stinger')) { const r = await rutasStinger(req, res, p, url, equipo); if (r !== false) return; }
@@ -1760,6 +1809,7 @@ async function handle(req, res) {
   if (p === '/' || p === '/control') return serveFile(req, res, path.join(PUBLIC_DIR, 'control.html'));
   if (p === '/salida' || p === '/proyector' || /^\/(visor|proyector)\/[1-9]$/.test(p) || p === '/obs' || p === '/pantalla' || p === '/chroma') return serveFile(req, res, path.join(PUBLIC_DIR, 'salida.html'));
   if (p === '/stinger') return serveFile(req, res, path.join(OBS_DIR, 'stinger.html'));
+  if (p === '/juego') return serveFile(req, res, path.join(PUBLIC_DIR, 'juego.html')); // el público responde el juego de preguntas
   if (p === '/musicos') return serveFile(req, res, path.join(PUBLIC_DIR, 'musicos.html')); // acordes en el celular o la tableta de los músicos
   if (p.startsWith('/obs/')) { // código del módulo OBS (no sus datos)
     const f = safeJoin(OBS_DIR, p.slice(5));

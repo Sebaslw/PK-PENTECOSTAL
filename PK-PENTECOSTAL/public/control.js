@@ -387,7 +387,7 @@
     $('#cSub').textContent = `${s.libro}${s.autor ? ' · ' + s.autor : ''}${s.tono ? ' · Tono ' + s.tono : ''} · ${slides.length} diapositivas${s.ac ? ' · 🎸 con acordes' : ''}`;
     $('#cActions').innerHTML = s.enlinea
       ? `<button data-act="guardarEnLinea" class="primary" title="Guardarla para usarla sin internet">💾 Guardar en mi cancionero</button><button data-act="verEnLinea" title="Fuente: generacionpentecostal.com">🔗 Ver en la página</button>`
-      : `<button data-act="musicos" title="Acordes en el celular o la tableta de los músicos">🎸 Músicos</button><button data-act="editar">✎ Editar</button>`;
+      : `<button data-act="karaoke" title="Proyectar la letra al ritmo de una pista (mp3)">🎤 Karaoke</button><button data-act="musicos" title="Acordes en el celular o la tableta de los músicos">🎸 Músicos</button><button data-act="editar">✎ Editar</button>`;
     pintarSlides();
     // La vista de músicos (/musicos) muestra la canción abierta aunque todavía no esté al aire
     if (!s.enlinea && s.libro && s.id != null) api('/api/musicos', { method: 'POST', body: { libro: s.libro, id: s.id, ti: s.ti } }).catch(() => {});
@@ -427,6 +427,8 @@
     const texto = cancion ? sinMarcador(it.texto) : it.texto;
     // Canción de un cancionero: va con su libro e id para que los músicos vean sus acordes
     const deCancionero = cancion && CAN.actual && !CAN.actual.enlinea && CAN.actual.id != null ? { cancion: { libro: CAN.actual.libro, id: CAN.actual.id }, diapo: i } : {};
+    // Diseño propio de la canción (cómo entra la letra en pantalla)
+    if (cancion && CAN.actual && CAN.actual.di) deCancionero.anim = CAN.actual.di;
     // grupo = todas las diapositivas: la salida usa UN solo tamaño de letra para toda la canción
     irAlAire({ tipo: ctx.tipo, titulo: it.titulo || '', texto, ref: it.ref || '',
       grupo: cancion ? ctx.items.map((x) => sinMarcador(x.texto)) : undefined, ...deCancionero, ...(extra || {}) });
@@ -464,7 +466,7 @@
     try {
       if (v === 'ok') {
         const libro = s ? s.libro : $('#edLibro').value;
-        const r = await api('/api/cancionero/' + encodeURIComponent(libro), { method: 'POST', body: { id: s?.id, ti: $('#edTi').value, tono: $('#edTono').value, le: $('#edLe').value, estilo: s?.estilo, tien: $('#edTiEn').value, leen: $('#edLeEn').value, enauto: $('#edLeEn').dataset.auto === '1', ...($('#edAc') ? { ac: window.PKAcordes ? window.PKAcordes.convertir($('#edAc').value) : $('#edAc').value } : {}) } });
+        const r = await api('/api/cancionero/' + encodeURIComponent(libro), { method: 'POST', body: { id: s?.id, ti: $('#edTi').value, tono: $('#edTono').value, le: $('#edLe').value, estilo: s?.estilo, tien: $('#edTiEn').value, leen: $('#edLeEn').value, enauto: $('#edLeEn').dataset.auto === '1', ...($('#edAc') ? { ac: window.PKAcordes ? window.PKAcordes.convertir($('#edAc').value) : $('#edAc').value } : {}), ...(window.PKEscenaPanel ? { di: window.PKEscenaPanel.diseno() } : {}) } });
         guardado = true;
         toast(r.repetida ? 'Esa canción ya estaba en ' + libro + ' (no se duplicó)' : 'Canción guardada');
         await cargarCancionero($('#cancionero').value);
