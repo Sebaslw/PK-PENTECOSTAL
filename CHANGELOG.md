@@ -11,6 +11,14 @@ porque la actualización automática lo necesita; solo se ve en el globito del b
 
 (Nada por ahora.)
 
+## Actualización · 5 de diciembre de 2026 · Íconos nuevos en el panel
+
+_Compilación interna 2.3.1._
+
+- 🎨 **Íconos de línea nuevos** en las pestañas (Biblia, Canciones, Texto, Fondos, Videos, Estilo, Iglesia, OBS, Idiomas) y en los botones de arriba (Buscar, Celular, Ocultar texto, Negro, Limpiar, Apagar), en lugar de los emojis.
+- La pestaña activa se ve en azul; «Negro» y «Ocultar texto» se ven en amarillo cuando están encendidos. Al pasar el ratón aparece el nombre de cada botón.
+- Los atajos H, B y Esc siguen igual.
+
 ## Actualización · 4 de diciembre de 2026 · Acordes para los músicos, buscador global y asistencia
 
 _Compilación interna 2.3.0._
