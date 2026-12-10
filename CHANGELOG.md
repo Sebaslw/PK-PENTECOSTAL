@@ -9,14 +9,35 @@ porque la actualización automática lo necesita; solo se ve en el globito del b
 
 ## Sin publicar
 
-### Culto organizado (prueba, sin publicar)
+(Nada por ahora.)
+
+## Actualización · 10 de diciembre de 2026 · Culto organizado, presentaciones, juegos y animaciones
+
+_Compilación interna 2.4.0._
+
+### 📋 Culto organizado
 
 - 📋 **Nueva pestaña Culto — orden del culto.** Se arma antes del culto: abra una canción, un pasaje (con sus versículos marcados) o una nota y pulse **＋ Añadir lo abierto** o el botón **📋＋** junto al título; **＋ Texto** añade un anuncio corto. Se ordena con ↑ ↓ o arrastrando. En el culto, **Siguiente ▶** (o **Ctrl+↓**) abre cada cosa en orden sin ponerla al aire; ▶ o doble clic la abre y la pone al aire. Se ve y se maneja igual desde los celulares y se conserva al cerrar el programa.
 - ⭐ **Favoritos.** La estrella junto al título guarda lo abierto (un versículo, un capítulo, una canción, una nota); la barra de favoritos encima de las diapositivas lo abre con un clic (doble clic: al aire). Hasta 40.
 - 🚨 **Aviso en pantalla** (botón «Aviso»). Un texto encima de lo que se proyecta, **sin quitarlo**, que se va solo a los 15 s, 30 s, 1 o 2 minutos (o al quitarlo): «Se solicita al dueño del vehículo de placa…», «Se busca al acudiente del niño…». Rojo, amarillo, azul o verde; arriba o abajo; en OBS solo si se marca. Si es largo, corre de derecha a izquierda.
 - 🎤 **Vista de escenario** (`/escenario`, con código QR para una tableta). Para el monitor del púlpito o de los cantantes: lo que está al aire en grande, el comienzo de lo que sigue, «3 de 8», el reloj y el «Ahora / Después» del orden del culto. Cada equipo ajusta su letra (A− A+) y las mayúsculas.
 - 🎤 **Mensajes para el escenario**: «Quedan 5 minutos», «Ir terminando», «Repetir el coro»… Solo los ven el predicador o los cantantes; nunca salen en el proyector ni en la transmisión.
-- 🧪 Pruebas: `npm run probar-culto` (50 del servidor y 51 del panel real, con capturas).
+
+### ✨ La pantalla, más viva
+
+- ✨ **Animaciones en pantalla** (pestaña Fondos → «Animación en pantalla»): lenguas de fuego, luces, destellos, lluvia de bendición, rayos de gloria, estrellas, nieve, confeti, burbujas y plumas, encima o detrás del texto, con intensidad, velocidad y color. Se dibujan en vivo (no son videos): no pesan y se ven nítidas en cualquier pantalla. También se pueden subir animaciones propias (.webm transparente o .gif).
+- 🎨 **Temas de pantalla** (pestaña Estilo): Franja inferior, Tarjeta de vidrio, Marco dorado, Cine, Panel lateral, Titular, Pentecostés… cambian la zona del texto y su decoración sin tocar el fondo. Se puede guardar el diseño propio como tema ⭐.
+- 🎬 **Entrada de la letra**: palabra por palabra, línea por línea, máquina de escribir, zoom, desenfoque o brillo dorado. Cada canción puede tener su propia entrada (✎ Editar → «Diseño de la canción»).
+
+### 🎮 Actividades y extras
+
+- 🎮 **Juego de preguntas bíblicas** (pestaña Juegos): por equipos y/o con el público respondiendo desde el celular con un código QR. Reloj, puntos por rapidez, tabla de posiciones y ganador con confeti. Banco de preguntas propio y preguntas de la iglesia.
+- 🎡 **Ruleta / sorteo** para jóvenes, escuela dominical y rifas.
+- 📊 **Presentaciones**: PDF, PowerPoint o imágenes; cada diapositiva se proyecta a pantalla completa.
+- 🎶 **Música de fondo** (antes del culto, en la ofrenda, en la oración) y 🎤 **Karaoke**: la letra avanza sola al ritmo de la pista.
+- 💬 **Chat entre operadores**: el pastor o el director escribe desde su celular a quien maneja el computador.
+- 🔊 **Sonidos propios para los stingers** de OBS (entrada, salida, whoosh, campana, gloria…).
+- 🔎 El buscador global ya no resalta pedazos de palabra («al» dentro de «tal»).
 
 ## Actualización · 5 de diciembre de 2026 · Íconos nuevos en el panel
 

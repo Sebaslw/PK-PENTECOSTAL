@@ -104,6 +104,17 @@ Todo corre en **un solo computador**, se maneja desde el **navegador** y **no ne
 <tr>
 <td valign="top">
 
+### 📋 Culto organizado (nuevo, diciembre 2026)
+- **Orden del culto** (pestaña **Culto**): se arma antes con las canciones, lecturas, notas y anuncios; en el culto **Siguiente ▶** (o Ctrl+↓) abre cada cosa en orden. Se maneja también desde el celular.
+- 🎤 **Vista de escenario** (`/escenario`, con QR para tableta): para el púlpito y los cantantes, con lo que está al aire, lo que sigue, «3 de 8», el reloj y **mensajes privados** del operador («Quedan 5 minutos»).
+- 🚨 **Aviso en pantalla**: un texto encima de lo que se proyecta, sin quitarlo, que se va solo («Se solicita al dueño del vehículo…»). En OBS solo si se marca.
+- ⭐ **Favoritos**: la estrella junto al título; la barra de favoritos abre lo guardado con un clic.
+
+### ✨ Pantalla y actividades (nuevo, diciembre 2026)
+- **Animaciones en pantalla** (fuego, luces, lluvia de bendición, estrellas, confeti…), **temas de pantalla** (franja, tarjeta de vidrio, marco dorado, cine…) y **entrada de la letra** (palabra por palabra, máquina de escribir…).
+- 🎮 **Juego de preguntas bíblicas** con el público respondiendo desde el celular, 🎡 **ruleta / sorteo**.
+- 📊 **Presentaciones** (PDF, PowerPoint, imágenes), 🎶 **música de fondo**, 🎤 **karaoke** y 💬 **chat entre operadores**.
+
 ### 📱 Control desde el celular
 - Escanee un **código QR** y el teléfono queda vinculado. Sin instalar nada.
 - Vistas **Elegir · Diapositivas · Monitor** y barra de control ◀ Negro Ocultar Limpiar ▶.

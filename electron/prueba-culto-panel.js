@@ -89,6 +89,9 @@ app.whenReady().then(async () => {
     await clic('#cuSig');
     ok(!!(await esperar(() => js(`/Juan 3/.test(document.querySelector('#cTitulo').textContent) && document.querySelectorAll('#items .verse.sel').length === 3`))), 'Siguiente ▶ abre Juan 3 con los versículos 16-18 seleccionados');
     ok(await js(`!document.querySelector('[data-pane="culto"]').classList.contains('hidden')`), 'Recorriendo el orden, la pestaña Culto sigue a la vista');
+    await js(`(() => { const v = document.querySelector('#items .verse.sel'); if (v) v.click(); return 1; })()`); await sleep(900);
+    await foto('1b-panel-culto');
+    await api('/api/vivo', { method: 'POST', body: { vivo: null } }); await sleep(300);
     // Ctrl+↓ → canción
     await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', ctrlKey: true, bubbles: true, cancelable: true })); 1`);
     ok(!!(await esperar(() => js(`/Prueba Culto Santo/.test(document.querySelector('#cTitulo').textContent)`))), 'Ctrl+↓ pasa a la canción');
