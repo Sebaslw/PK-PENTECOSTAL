@@ -9,7 +9,14 @@ porque la actualización automática lo necesita; solo se ve en el globito del b
 
 ## Sin publicar
 
-(Nada por ahora.)
+### Culto organizado (prueba, sin publicar)
+
+- 📋 **Nueva pestaña Culto — orden del culto.** Se arma antes del culto: abra una canción, un pasaje (con sus versículos marcados) o una nota y pulse **＋ Añadir lo abierto** o el botón **📋＋** junto al título; **＋ Texto** añade un anuncio corto. Se ordena con ↑ ↓ o arrastrando. En el culto, **Siguiente ▶** (o **Ctrl+↓**) abre cada cosa en orden sin ponerla al aire; ▶ o doble clic la abre y la pone al aire. Se ve y se maneja igual desde los celulares y se conserva al cerrar el programa.
+- ⭐ **Favoritos.** La estrella junto al título guarda lo abierto (un versículo, un capítulo, una canción, una nota); la barra de favoritos encima de las diapositivas lo abre con un clic (doble clic: al aire). Hasta 40.
+- 🚨 **Aviso en pantalla** (botón «Aviso»). Un texto encima de lo que se proyecta, **sin quitarlo**, que se va solo a los 15 s, 30 s, 1 o 2 minutos (o al quitarlo): «Se solicita al dueño del vehículo de placa…», «Se busca al acudiente del niño…». Rojo, amarillo, azul o verde; arriba o abajo; en OBS solo si se marca. Si es largo, corre de derecha a izquierda.
+- 🎤 **Vista de escenario** (`/escenario`, con código QR para una tableta). Para el monitor del púlpito o de los cantantes: lo que está al aire en grande, el comienzo de lo que sigue, «3 de 8», el reloj y el «Ahora / Después» del orden del culto. Cada equipo ajusta su letra (A− A+) y las mayúsculas.
+- 🎤 **Mensajes para el escenario**: «Quedan 5 minutos», «Ir terminando», «Repetir el coro»… Solo los ven el predicador o los cantantes; nunca salen en el proyector ni en la transmisión.
+- 🧪 Pruebas: `npm run probar-culto` (50 del servidor y 51 del panel real, con capturas).
 
 ## Actualización · 5 de diciembre de 2026 · Íconos nuevos en el panel
 

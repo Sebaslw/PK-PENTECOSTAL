@@ -194,7 +194,10 @@
     // grupo = versículos del capítulo: la salida usa un tamaño de letra parejo para todo el capítulo
     // Salmo con título: va encima cuando se proyecta desde el versículo 1
     const encabezado = a === 0 && estado?.estilo?.tituloSalmo !== false ? tituloSalmo() || undefined : undefined;
-    irAlAire({ tipo: 'biblia', titulo: ref, texto, ref: `${ref}  ·  ${versionCorta(BIB.nombre)}`, grupo: ctx.items.map((x) => x.t), encabezado });
+    // Vista de escenario: el versículo que sigue y «versículo 3 de 21»
+    const sigV = ctx.items[b + 1];
+    irAlAire({ tipo: 'biblia', titulo: ref, texto, ref: `${ref}  ·  ${versionCorta(BIB.nombre)}`, grupo: ctx.items.map((x) => x.t), encabezado,
+      sig: sigV ? `${sigV.n} ${sigV.t}` : undefined, pos: { i: b + 1, total: ctx.items.length } });
     marcar();
   }
 
@@ -430,8 +433,10 @@
     // Diseño propio de la canción (cómo entra la letra en pantalla)
     if (cancion && CAN.actual && CAN.actual.di) deCancionero.anim = CAN.actual.di;
     // grupo = todas las diapositivas: la salida usa UN solo tamaño de letra para toda la canción
+    // Vista de escenario: la diapositiva que sigue y «3 de 8»
+    const sig = ctx.items[i + 1] && !ctx.items[i + 1].imagen ? (cancion ? sinMarcador(ctx.items[i + 1].texto) : ctx.items[i + 1].texto) : undefined;
     irAlAire({ tipo: ctx.tipo, titulo: it.titulo || '', texto, ref: it.ref || '',
-      grupo: cancion ? ctx.items.map((x) => sinMarcador(x.texto)) : undefined, ...deCancionero, ...(extra || {}) });
+      grupo: cancion ? ctx.items.map((x) => sinMarcador(x.texto)) : undefined, sig, pos: { i: i + 1, total: ctx.items.length }, ...deCancionero, ...(extra || {}) });
     marcar();
   }
 
@@ -591,7 +596,11 @@
     ctx: () => ctx, enAire: () => liveIdx, cancion: () => CAN.actual,
     cargarFondos: () => cargarFondos(),
     // Buscador global (buscar.js) e Iglesia (iglesia.js)
-    abrirVersiculo: (b, c, v, alAire) => { abrirTab('biblia'); abrirCapitulo(b, c, v ? [v] : null, !!alAire); },
+    abrirVersiculo: (b, c, v, alAire, v2) => { abrirTab('biblia'); abrirCapitulo(b, c, v ? (v2 ? [v, v2] : [v]) : null, !!alAire); },
+    // Culto organizado (culto.js): lo que está abierto, para añadirlo al orden del culto o a favoritos
+    seleccion: () => (ctx && ctx.tipo === 'biblia' && selRange ? { v1: ctx.items[selRange[0]].v, v2: ctx.items[selRange[1]].hasta || ctx.items[selRange[1]].v } : null),
+    notaActual: () => (notaActual ? NOTAS.find((n) => n.id === notaActual) || null : null),
+    textoActual: () => ({ titulo: $('#txtTitulo').value, cuerpo: $('#txtCuerpo').value }),
     abrirCancion: (s) => { abrirTab('canciones'); abrirCancion(s); },
     abrirNota: (id) => { const x = NOTAS.find((n) => n.id === id); if (!x) return false; abrirTab('texto'); notaActual = x.id; $('#txtTitulo').value = x.titulo; $('#txtCuerpo').value = x.cuerpo; cargarTexto(x.titulo, x.cuerpo); pintarGuardados(); return true; },
     cargarTexto: (titulo, cuerpo) => cargarTexto(titulo, cuerpo),

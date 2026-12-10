@@ -22,12 +22,14 @@
 <link rel="stylesheet" href="/acordes.css">
 <link rel="stylesheet" href="/iglesia.css">
 <link rel="stylesheet" href="/escena.css">
+<link rel="stylesheet" href="/culto.css">
 <script src="/migrar.js"></script>
 <script src="/clave.js"></script>
 <script src="/visor.js"></script>
 <script src="/i18n-en.js"></script>
 <script src="/i18n-en-iglesia.js"></script>
 <script src="/i18n-en-escena.js"></script>
+<script src="/i18n-en-culto.js"></script>
 <script src="/iconos.js"></script>
 <script src="/i18n.js"></script>
 </head>
@@ -53,6 +55,7 @@
 <header class="top">
   <div class="brand"><img class="logo-img" src="/logo-pk.webp" alt="PK-PENTECOSTAL" height="34"><span>PK-<b>PENTECOSTAL</b></span></div>
   <nav class="tabs" id="tabs">
+    <button data-tab="culto" title="Orden del culto"><svg class="ic" aria-hidden="true"><use href="#i-culto"/></svg><span class="tl">Culto</span></button>
     <button data-tab="biblia" class="active" title="Biblia"><svg class="ic" aria-hidden="true"><use href="#i-biblia"/></svg><span class="tl">Biblia</span></button>
     <button data-tab="canciones" title="Canciones"><svg class="ic" aria-hidden="true"><use href="#i-canciones"/></svg><span class="tl">Canciones</span></button>
     <button data-tab="texto" title="Texto / Notas"><svg class="ic" aria-hidden="true"><use href="#i-texto"/></svg><span class="tl">Texto / Notas</span></button>
@@ -70,6 +73,7 @@
     <button id="btnBuscarTodo" title="Buscar en todas las Biblias, canciones y notas (Ctrl+Shift+F)"><svg class="ic" aria-hidden="true"><use href="#i-buscar"/></svg><span class="tl">Buscar</span></button>
     <button id="btnChat" title="Chat entre operadores (computador y celulares)"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span class="tl">Chat</span><span class="chat-badge hidden" id="chatBadge">0</span></button>
     <button id="btnMovil" title="Conectar un celular con código QR"><svg class="ic" aria-hidden="true"><use href="#i-celular"/></svg><span class="tl">Celular</span></button>
+    <button id="btnAlerta" title="Aviso encima de lo que se proyecta y mensajes para el escenario"><svg class="ic" aria-hidden="true"><use href="#i-alerta"/></svg><span class="tl">Aviso</span><span class="alerta-dot hidden" id="alertaDot"></span></button>
     <button id="btnOcultar" title="Ocultar texto (H)"><svg class="ic" aria-hidden="true"><use href="#i-ocultar"/></svg><span class="tl">Ocultar texto</span> <kbd>H</kbd></button>
     <button id="btnNegro" title="Pantalla negra (B)"><svg class="ic" aria-hidden="true"><use href="#i-negro"/></svg><span class="tl">Negro</span> <kbd>B</kbd></button>
     <button id="btnLimpiar" class="danger" title="Quitar del aire (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-limpiar"/></svg><span class="tl">Limpiar</span> <kbd>Esc</kbd></button>
@@ -80,6 +84,11 @@
 <main class="layout">
   <!-- ========== Columna izquierda: biblioteca ========== -->
   <section class="panel lib">
+    <!-- ORDEN DEL CULTO: la lista del servicio, armada antes y recorrida con ◀ ▶ (culto.js) -->
+    <div class="pane hidden" data-pane="culto">
+      <div class="scroll" id="cultoPane"><div class="hint">Cargando…</div></div>
+    </div>
+
     <!-- BIBLIA -->
     <div class="pane" data-pane="biblia">
       <div class="row">
@@ -426,12 +435,16 @@
   <!-- ========== Columna central: contenido ========== -->
   <section class="panel content">
     <div class="content-head">
-      <div>
-        <div id="cTitulo" class="c-title">Seleccione un libro, canción o texto</div>
-        <div id="cSub" class="c-sub"></div>
+      <div class="c-head-l">
+        <button id="btnFav" class="fav-btn hidden" title="Añadir a favoritos"><svg class="ic" aria-hidden="true"><use href="#i-estrella"/></svg></button>
+        <div>
+          <div id="cTitulo" class="c-title">Seleccione un libro, canción o texto</div>
+          <div id="cSub" class="c-sub"></div>
+        </div>
       </div>
       <div class="c-actions" id="cActions"></div>
     </div>
+    <div id="favBar" class="fav-bar hidden"></div>
     <div id="karaBar" class="kara hidden"></div>
     <div id="chapters" class="chapters hidden"></div>
     <div class="scroll" id="items"></div>
@@ -1039,5 +1052,6 @@
 <script src="/escena-salida.js"></script>
 <script src="/escena-panel.js"></script>
 <script src="/juego-panel.js"></script>
+<script src="/culto.js"></script>
 </body>
 </html>

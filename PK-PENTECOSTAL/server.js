@@ -301,6 +301,9 @@ try {
     ...(Array.isArray(saved.temas) ? { temas: saved.temas } : {}),
     ...(saved.animacion && typeof saved.animacion === 'object' ? { animacion: saved.animacion } : {}),
     ...(saved.juego && typeof saved.juego === 'object' ? { juego: saved.juego } : {}),
+    // Culto organizado (lib/culto.js): orden del culto y favoritos
+    ...(saved.orden && typeof saved.orden === 'object' ? { orden: saved.orden } : {}),
+    ...(Array.isArray(saved.favoritos) ? { favoritos: saved.favoritos } : {}),
   };
 } catch (_) { /* primera ejecución */ }
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -1374,6 +1377,8 @@ const EXTRAS = require('./lib/extras')({ state, config, saveConfig, broadcast, r
 // Animaciones encima del texto, temas de pantalla y juego de preguntas bíblicas
 const ESCENA = require('./lib/escena')({ state, config, saveConfig, broadcast, readBody, sendJSON, serveFile, safeJoin, BSPK });
 const JUEGO = require('./lib/juego')({ state, config, saveConfig, broadcast, readBody, sendJSON, BSPK, APP_DIR });
+// Culto organizado: orden del culto, favoritos, alerta encima de lo proyectado y vista de escenario
+const CULTO = require('./lib/culto')({ state, config, saveConfig, broadcast, readBody, sendJSON });
 const IGLESIA = require('./lib/iglesia')({ state, config, saveConfig, broadcast, readBody, sendJSON, BSPK, listBibles, loadBible, listSongbooks, loadSongbookCached });
 
 // ---------------------------------------------------------------- Rutas
@@ -1476,6 +1481,9 @@ async function handle(req, res) {
       if (b.vivo.imagen && /^\/presentaciones\/[a-z0-9]{6,30}\/[^/?#]+$/.test(String(b.vivo.imagen))) v.vivo.imagen = String(b.vivo.imagen);
       // Título del Salmo («Salmo de David…»)
       if (b.vivo.encabezado) v.vivo.encabezado = String(b.vivo.encabezado).slice(0, 300);
+      // Vista de escenario: inicio de la diapositiva siguiente y «3 de 8»
+      if (b.vivo.sig) v.vivo.sig = String(b.vivo.sig).slice(0, 600);
+      if (b.vivo.pos && Number.isInteger(b.vivo.pos.i) && Number.isInteger(b.vivo.pos.total) && b.vivo.pos.i >= 1 && b.vivo.pos.i <= b.vivo.pos.total && b.vivo.pos.total <= 5000) v.vivo.pos = { i: b.vivo.pos.i, total: b.vivo.pos.total };
       // Karaoke: tramo de la pista que corresponde a esta diapositiva (barra de avance en el proyector)
       if (b.vivo.kara && Number.isFinite(+b.vivo.kara.de) && Number.isFinite(+b.vivo.kara.a)) v.vivo.kara = { de: +b.vivo.kara.de, a: +b.vivo.kara.a };
       // Textos de todas las diapositivas de la canción / versículos del capítulo: la salida calcula con ellos
@@ -1727,6 +1735,7 @@ async function handle(req, res) {
   }
   { const r = await EXTRAS.rutas(req, res, p, url, equipo); if (r !== false) return; }
   { const r = await IGLESIA.rutas(req, res, p, url, equipo); if (r !== false) return; }
+  { const r = await CULTO.rutas(req, res, p, url, equipo); if (r !== false) return; }
   { const r = await ESCENA.rutas(req, res, p, url, equipo); if (r !== false) return; }
   { const r = await JUEGO.rutas(req, res, p, url, equipo); if (r !== false) return; }
   if (/^\/api\/(laterales|cuenta|bspk\/|actualizacion)/.test(p)) { const r = await rutasIdeas(req, res, p, url, equipo); if (r !== false) return; }
@@ -1810,6 +1819,7 @@ async function handle(req, res) {
   if (p === '/salida' || p === '/proyector' || /^\/(visor|proyector)\/[1-9]$/.test(p) || p === '/obs' || p === '/pantalla' || p === '/chroma') return serveFile(req, res, path.join(PUBLIC_DIR, 'salida.html'));
   if (p === '/stinger') return serveFile(req, res, path.join(OBS_DIR, 'stinger.html'));
   if (p === '/juego') return serveFile(req, res, path.join(PUBLIC_DIR, 'juego.html')); // el público responde el juego de preguntas
+  if (p === '/escenario') return serveFile(req, res, path.join(PUBLIC_DIR, 'escenario.html')); // monitor del predicador / cantantes
   if (p === '/musicos') return serveFile(req, res, path.join(PUBLIC_DIR, 'musicos.html')); // acordes en el celular o la tableta de los músicos
   if (p.startsWith('/obs/')) { // código del módulo OBS (no sus datos)
     const f = safeJoin(OBS_DIR, p.slice(5));

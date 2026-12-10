@@ -28,7 +28,8 @@
     "probar-escena": "node electron/prueba-escena.js && electron electron/prueba-escena-panel.js",
     "poner-version": "node electron/poner-version.js",
     "probar-extras": "node electron/prueba-extras.js && electron electron/prueba-extras-panel.js",
-    "sonidos": "node electron/sonidos-fabrica.js"
+    "sonidos": "node electron/sonidos-fabrica.js",
+    "probar-culto": "node electron/prueba-culto.js && electron electron/prueba-culto-panel.js"
   },
   "devDependencies": {
     "electron": "45.4.1",

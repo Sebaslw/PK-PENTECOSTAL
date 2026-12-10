@@ -174,6 +174,20 @@
   #juego .j-rank li { display: flex; gap: 1cqw; align-items: center; background: rgba(255,255,255,.07); border-radius: 1.4cqh; padding: .8cqh 1.2cqw; }
   #juego .j-rn { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #juego .j-confeti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* 🚨 Alerta encima de lo que se proyecta (lib/culto.js): franja que entra, y si el texto es largo, corre */
+  #alerta { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; overflow: hidden; white-space: nowrap; pointer-events: none;
+    font: 800 6cqh/1 'Montserrat', 'Segoe UI', sans-serif; color: #fff; padding: 2.2cqh 3cqw; text-shadow: 0 .3cqh .8cqh rgba(0,0,0,.45);
+    background: #c81e1e; box-shadow: 0 -.8cqh 3cqh rgba(0,0,0,.45); transform: translateY(110%); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+  #alerta.arriba { top: 0; bottom: auto; transform: translateY(-110%); box-shadow: 0 .8cqh 3cqh rgba(0,0,0,.45); }
+  #alerta.si { transform: none; }
+  #alerta.amarillo { background: #f8b800; color: #111; text-shadow: none; }
+  #alerta.azul { background: #1868a8; }
+  #alerta.verde { background: #15803d; }
+  #alerta .al-txt { display: inline-block; text-align: center; min-width: 100%; }
+  #alerta .al-txt::before { content: '⚠ '; }
+  #alerta.corre .al-txt { min-width: 0; padding-left: 100%; animation: alCorre var(--al-dur, 14s) linear infinite; }
+  @keyframes alCorre { to { transform: translateX(-100%); } }
+  body.obs #alerta, body.chroma #alerta { font-size: 4.6cqh; padding: 1.6cqh 2.4cqw; }
 </style>
 </head>
 <body>
@@ -188,6 +202,7 @@
 <div id="ruleta"></div>
 <div id="juego"></div>
 <div id="negro"></div>
+<div id="alerta"><span class="al-txt"></span></div>
 </div>
 <script>
 (() => {
@@ -736,7 +751,27 @@
     requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('in')));
   }
 
+  // 🚨 Alerta encima de lo proyectado. En OBS solo si el operador lo dejó marcado.
+  const alertaEl = document.getElementById('alerta'), alertaTxt = alertaEl.querySelector('.al-txt');
+  let alertaId = null;
+  function aplicarAlerta(a) {
+    const ver = !!(a && a.texto && (MODO === 'pantalla' || a.obs));
+    if (!ver) { alertaEl.classList.remove('si'); alertaId = null; return; }
+    if (a.id === alertaId) return;
+    alertaId = a.id;
+    alertaEl.className = (a.posicion === 'arriba' ? 'arriba ' : '') + (a.color || 'rojo');
+    alertaTxt.textContent = a.texto;
+    // Si no cabe en una línea, el texto corre de derecha a izquierda
+    requestAnimationFrame(() => {
+      const largo = alertaTxt.scrollWidth > alertaEl.clientWidth - 10;
+      alertaEl.classList.toggle('corre', largo);
+      if (largo) alertaEl.style.setProperty('--al-dur', Math.max(8, Math.round(a.texto.length / 6)) + 's');
+      requestAnimationFrame(() => alertaEl.classList.add('si'));
+    });
+  }
+
   function aplicar(st) {
+    aplicarAlerta(st.alerta || null);
     document.body.classList.toggle('negro', !!st.negro);
     document.body.classList.toggle('oculto', !!st.ocultarTexto);
     if (dimensionar(st.estilo)) ultimoId = Symbol(); // cambió la resolución: se vuelve a ajustar el texto
