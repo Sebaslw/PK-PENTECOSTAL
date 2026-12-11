@@ -139,6 +139,9 @@ app.whenReady().then(async () => {
     ok(!!(await esperar(() => js(`document.querySelector('#stage').textContent.length > 0`, salida))), 'Lo proyectado sigue debajo');
     ok(await js(`document.querySelector('#btnAlerta').classList.contains('on') && !document.querySelector('#alertaDot').classList.contains('hidden')`), 'El botón Aviso queda encendido mientras hay aviso');
     await foto('3-aviso-ventana');
+    // Para la foto, se detiene el texto que corre con el comienzo del aviso a la vista
+    await js(`(() => { const t = document.querySelector('#alerta .al-txt'), W = document.querySelector('#alerta').clientWidth, T = t.scrollWidth - W;
+      const d = parseFloat(getComputedStyle(t).animationDuration) || 14; t.style.animationDelay = (-d * (W - 160) / (W + T)) + 's'; t.style.animationPlayState = 'paused'; })()`, salida);
     await sleep(700); await foto('4-aviso-proyector', salida);
     await clic('#avQuitar');
     ok(!!(await esperar(() => js(`!document.querySelector('#alerta').classList.contains('si')`, salida))), 'Quitar aviso → se va del proyector');
