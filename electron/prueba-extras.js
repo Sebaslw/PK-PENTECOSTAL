@@ -189,7 +189,10 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   const ch2 = spawn(process.execPath, [SERVER], { env: { ...process.env, PK_DATA_ROOT: datos, PORT_WEB: '0', PORT: '8961', PORT_PROYECTOR: '8962' }, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
   const l2 = await new Promise((rr) => { ch2.on('message', rr); setTimeout(() => rr(null), 20000); });
   PORT = l2.puerto;
-  ok(!fs.existsSync(path.join(datos, 'obs', 'biblioteca', 'sonidos', 'PK Bajada.wav')), 'Un sonido de fábrica borrado no vuelve a aparecer');
+  // En una carpeta de desarrollo con biblioteca OBS propia (ignorada por git y fuera del instalador), el servidor
+  // vuelve a copiar desde ella lo que falte: ahí el sonido reaparece con razón y esta prueba no aplica.
+  if (fs.existsSync(path.join(path.dirname(SERVER), 'obs', 'biblioteca', 'sonidos', 'PK Bajada.wav'))) console.log('  · Sonido borrado: prueba omitida (esta carpeta trae su propia biblioteca OBS)');
+  else ok(!fs.existsSync(path.join(datos, 'obs', 'biblioteca', 'sonidos', 'PK Bajada.wav')), 'Un sonido de fábrica borrado no vuelve a aparecer');
   ok((await pedir('GET', '/api/notas')).json[0].titulo === 'Avisos del domingo', 'Las notas siguen después de reiniciar');
   ok((await pedir('GET', '/api/ruleta/config')).json.listas.length === 1, 'Las listas de la ruleta siguen después de reiniciar');
   ok((await pedir('GET', '/api/karaoke?k=' + encodeURIComponent(k))).json.tiempos.length === 4, 'Los tiempos del karaoke siguen después de reiniciar');

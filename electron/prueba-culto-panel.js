@@ -42,7 +42,7 @@ app.whenReady().then(async () => {
   try {
     // Una canción propia para el orden
     const LIBRO = 'Mi Cancionero';
-    const can = await api('/api/cancionero/' + encodeURIComponent(LIBRO), { method: 'POST', body: { ti: 'Prueba Culto Santo', le: 'Santo, santo, santo\nSeñor omnipotente\n\nSiempre el labio mío\nloores te dará' } });
+    const can = await api('/api/cancionero/' + encodeURIComponent(LIBRO), { method: 'POST', body: { ti: 'Santo, santo, santo', le: 'Santo, santo, santo\nSeñor omnipotente\n\nSiempre el labio mío\nloores te dará' } });
     const cid = can.cancion && can.cancion.id;
     ok(cid != null, 'Canción de prueba creada (' + cid + ')');
 
@@ -94,7 +94,7 @@ app.whenReady().then(async () => {
     await api('/api/vivo', { method: 'POST', body: { vivo: null } }); await sleep(300);
     // Ctrl+↓ → canción
     await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', ctrlKey: true, bubbles: true, cancelable: true })); 1`);
-    ok(!!(await esperar(() => js(`/Prueba Culto Santo/.test(document.querySelector('#cTitulo').textContent)`))), 'Ctrl+↓ pasa a la canción');
+    ok(!!(await esperar(() => js(`/Santo, santo, santo/.test(document.querySelector('#cTitulo').textContent)`))), 'Ctrl+↓ pasa a la canción');
     let st = await estado();
     ok(st.orden.actual === 2 && !st.vivo, 'Abrir no pone nada al aire (el operador decide)');
     ok(await js(`document.querySelector('#cuSig').disabled`), 'En el último elemento, Siguiente ▶ se desactiva');
@@ -159,7 +159,7 @@ app.whenReady().then(async () => {
     ok(/^18 de \d+$/.test(await texto('#pos', esc)), 'Muestra «18 de 36» (versículo 18 del capítulo)');
     ok(/^19/.test((await texto('#sig', esc)).trim()), 'Muestra lo que sigue (versículo 19)');
     ok((await texto('#mensaje', esc)) === 'Quedan 5 minutos' && await js(`document.querySelector('#mensaje').classList.contains('si')`, esc), 'Muestra el mensaje privado en amarillo');
-    ok(/Ahora:.*Juan 3/.test(await texto('#orden', esc)) && /Después:.*Prueba Culto Santo/.test(await texto('#orden', esc)), 'Muestra «Ahora» y «Después» del orden del culto');
+    ok(/Ahora:.*Juan 3/.test(await texto('#orden', esc)) && /Después:.*Santo, santo, santo/.test(await texto('#orden', esc)), 'Muestra «Ahora» y «Después» del orden del culto');
     ok(/\d/.test(await texto('#reloj', esc)), 'Muestra el reloj');
     const tam = await js(`parseFloat(document.querySelector('#txt').style.fontSize)`, esc);
     ok(tam > 30, 'Letra grande ajustada a la pantalla (' + Math.round(tam) + ' px)');
