@@ -17,8 +17,8 @@ dialog.pk-buscar[open] { display: flex; }
 .bq-it.sel { background: var(--sel); border-color: var(--acc); }
 .bq-t { font-weight: 600; }
 .bq-s { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bq-s.larga { white-space: normal; color: #c9d4e0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-.bq-ver { font-size: 10px; font-weight: 700; color: var(--warn); border: 1px solid #5b4a12; border-radius: 5px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; }
+.bq-s.larga { white-space: normal; color: var(--txt2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.bq-ver { font-size: 10px; font-weight: 700; color: var(--warn); border: 1px solid var(--tono-borde); border-radius: 5px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; }
 .bq-ver.otra { color: #7dd3fc; border-color: #1e4f6e; }
 .bq-ver.otras { color: var(--muted); border-color: var(--line); }
 .bq-vacio { color: var(--muted); text-align: center; padding: 34px 20px; }
@@ -26,7 +26,7 @@ dialog.pk-buscar[open] { display: flex; }
 
 /* ---------- ⛪ Iglesia ---------- */
 #iglesiaPane { padding-right: 4px; }
-.ig-card { background: #061a36; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.ig-card { background: var(--campo); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
 .ig-h { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .ig-h b { flex: 1; }
 .ig-h .small, .ig-h a.btn { font-size: 12px; padding: 4px 10px; }
@@ -58,9 +58,9 @@ dialog.pk-buscar[open] { display: flex; }
 dialog.ig-informe { width: min(1100px, 96vw); max-height: 90vh; }
 dialog.ig-informe .dlg { display: flex; flex-direction: column; gap: 8px; max-height: 88vh; }
 dialog.ig-informe a.btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; color: var(--txt); text-decoration: none; white-space: nowrap; }
-dialog.ig-informe a.btn:hover { background: #16396a; }
+dialog.ig-informe a.btn:hover { background: var(--hover); }
 .ig-resumen { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
-.ig-kpi { background: #061a36; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; }
+.ig-kpi { background: var(--campo); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; }
 .ig-kpi > b { font-size: 26px; color: var(--warn); line-height: 1.1; }
 .ig-kpi > span { color: var(--muted); font-size: 12px; }
 .ig-kpi.ancho { grid-column: span 2; }
@@ -90,7 +90,7 @@ dialog.ig-informe a.btn:hover { background: #16396a; }
 .ed-ac-bar { margin: 6px 0; flex-wrap: wrap; }
 .ed-ac-bar button { padding: 5px 9px; font-size: 13px; }
 .ed-ac-tono { min-width: 40px; text-align: center; font-weight: 800; color: var(--warn); }
-.ed-ac-vista { margin-top: 8px; max-height: 260px; overflow: auto; background: #041329; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 15px; }
+.ed-ac-vista { margin-top: 8px; max-height: 260px; overflow: auto; background: var(--hondo); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 15px; }
 dialog#dlgCancion { max-height: 94vh; overflow-y: auto; }
 
 /* ---------- 🎸 Ventana «Músicos» ---------- */

@@ -2,7 +2,7 @@
 
 /* ---------- 🎨 Temas ---------- */
 .temas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-bottom: 8px; }
-.tema { position: relative; padding: 0; border-radius: 10px; overflow: hidden; text-align: left; background: #061a36; white-space: normal; display: flex; flex-direction: column; }
+.tema { position: relative; padding: 0; border-radius: 10px; overflow: hidden; text-align: left; background: var(--campo); white-space: normal; display: flex; flex-direction: column; }
 .tema.sel { border-color: var(--warn); box-shadow: 0 0 0 2px rgba(248, 184, 0, .35); }
 .tema-mini { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, #1b4d3e, #0b2a4a 60%, #2a1240); overflow: hidden; container-type: size; }
 .tema-mini .tm-z { position: absolute; box-sizing: border-box; }
@@ -13,7 +13,7 @@
 .zona-ajustes.off { opacity: .45; }
 
 /* ---------- ✨ Animaciones (pestaña Fondos) ---------- */
-.anim-box { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; margin: 8px 0; background: #061a36; }
+.anim-box { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; margin: 8px 0; background: var(--campo); }
 .anim-box > summary { cursor: pointer; padding: 4px 0; display: flex; align-items: center; gap: 8px; list-style: none; }
 .anim-box > summary::-webkit-details-marker { display: none; }
 .anim-box > summary::before { content: '▸'; color: var(--muted); transition: transform .15s; }
@@ -23,7 +23,7 @@
 .anim-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin: 6px 0; }
 .anim-grid button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; white-space: normal; font-size: 11.5px; line-height: 1.15; }
 .anim-grid button span { font-size: 22px; }
-.anim-grid button.sel { border-color: var(--warn); background: #2a2408; }
+.anim-grid button.sel { border-color: var(--warn); background: var(--sel-anim); }
 .anim-propias { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
 .anim-it { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
 .anim-it:hover { background: var(--panel2); }
@@ -60,7 +60,7 @@
 .caja-juego { display: contents; }
 .caja-juego.off { display: none; }
 #pregBox:not(.off) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.jp-card { background: #061a36; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.jp-card { background: var(--campo); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
 .jp-card h4 { margin: 0 0 6px; font-size: 13px; }
 .jp-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
 .jp-cats label { margin: 2px 0; color: var(--txt); font-size: 12.5px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
@@ -117,6 +117,6 @@
 #btnNegro.on .ic, #btnOcultar.on .ic { color: var(--warn); }
 #btnApagar { padding-left: 9px; padding-right: 9px; }
 .juego-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
-.anim-grid button .ic { width: 26px; height: 26px; stroke-width: 1.6; color: #ffd27a; margin-bottom: 2px; }
+.anim-grid button .ic { width: 26px; height: 26px; stroke-width: 1.6; color: var(--ic-anim); margin-bottom: 2px; }
 .anim-grid button.sel .ic { color: var(--warn); }
 .anim-it .ic { color: var(--muted); }

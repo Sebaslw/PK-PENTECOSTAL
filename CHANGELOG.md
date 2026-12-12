@@ -11,6 +11,20 @@ porque la actualización automática lo necesita; solo se ve en el globito del b
 
 (Nada por ahora.)
 
+## Actualización · 12 de diciembre de 2026 · Modo oscuro y modo claro
+
+_Compilación interna 2.5.0._
+
+- 🌗 **Apariencia del panel**: nuevo botón arriba a la derecha (junto al de apagar) con cuatro opciones:
+  - **Azul PK**: los colores de siempre (sigue siendo la de fábrica; quien no la cambie no nota nada).
+  - 🌙 **Oscuro**: negro y gris grafito, sin azul; descansa la vista en cultos de noche y salones oscuros.
+  - ☀️ **Claro**: fondo blanco y letra oscura, para salones con mucha luz o pantallas con poco brillo.
+  - 🖥️ **Automático**: oscuro o claro igual que Windows, y cambia solo cuando Windows cambia.
+- Se recuerda en cada equipo: el computador puede estar en Oscuro y el celular del operador en Claro.
+- En el celular el botón queda en la esquina, junto al nombre.
+- Solo cambia el panel: lo que ve la congregación (proyector), OBS y la transmisión siguen igual.
+- Todas las pestañas (Biblia, Canciones, Culto, Estilo, Juegos, Iglesia, OBS…) y las ventanas se adaptan.
+
 ## Actualización · 10 de diciembre de 2026 · Culto organizado, presentaciones, juegos y animaciones
 
 _Compilación interna 2.4.0._

@@ -42,6 +42,11 @@
     burbujas: '<circle cx="9" cy="14" r="5"/><circle cx="17" cy="6.5" r="3"/><circle cx="18.5" cy="16" r="1.8"/><path d="M6.8 12.6a2.3 2.3 0 0 1 2-1.6"/>',
     palomas: '<path d="M20 4C13 4 7 9 7 16v4"/><path d="M20 4c0 8-5 13-13 13"/><path d="M7 17l-3 3M10.5 13H15"/>',
     archivo: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>',
+    apariencia: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>',
+    luna: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
+    sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    pantalla: '<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10.5" r="3"/><path d="M12 7.5a3 3 0 0 0 0 6z" fill="currentColor" stroke="none"/>',
+    gota: '<path d="M12 2.8S5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.8 12 2.8z"/>',
   };
   const NS = 'http://www.w3.org/2000/svg';
   function poner() {

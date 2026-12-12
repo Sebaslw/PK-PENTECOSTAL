@@ -104,6 +104,10 @@ Todo corre en **un solo computador**, se maneja desde el **navegador** y **no ne
 <tr>
 <td valign="top">
 
+### 🌗 Modo oscuro y modo claro (nuevo, 12 de diciembre de 2026)
+- Botón de **apariencia** arriba a la derecha: **Azul PK** (la de siempre), **Oscuro** (negro y gris), **Claro** (fondo blanco) o **Automático** (igual que Windows).
+- Se recuerda en cada equipo y solo cambia el panel: el proyector y OBS se ven igual.
+
 ### 📋 Culto organizado (nuevo, diciembre 2026)
 - **Orden del culto** (pestaña **Culto**): se arma antes con las canciones, lecturas, notas y anuncios; en el culto **Siguiente ▶** (o Ctrl+↓) abre cada cosa en orden. Se maneja también desde el celular.
 - 🎤 **Vista de escenario** (`/escenario`, con QR para tableta): para el púlpito y los cantantes, con lo que está al aire, lo que sigue, «3 de 8», el reloj y **mensajes privados** del operador («Quedan 5 minutos»).

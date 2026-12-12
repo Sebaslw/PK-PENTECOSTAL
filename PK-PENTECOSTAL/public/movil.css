@@ -19,7 +19,7 @@
 #mvQr { background: #fff; border-radius: 12px; padding: 10px; width: 280px; max-width: 100%; margin: 12px auto; }
 #mvQr svg { display: block; width: 100%; height: auto; }
 #mvUrl { font-size: 15px; color: var(--warn); }
-#dlgMovil ol { text-align: left; color: #cfe0f5; padding-left: 22px; margin: 12px 0; }
+#dlgMovil ol { text-align: left; color: var(--txt2); padding-left: 22px; margin: 12px 0; }
 #dlgMovil ol li { margin: 4px 0; }
 #mvIpFila { justify-content: center; }
 
@@ -78,7 +78,7 @@
 
   /* Barra fija inferior */
   .mv-barra { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-    background: #031024; border-top: 2px solid var(--line); padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 24px rgba(0,0,0,.45); }
+    background: var(--barra); border-top: 2px solid var(--line); padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 24px rgba(0,0,0,.45); }
   .mv-barra.al-aire { border-top-color: var(--live); }
   .mv-vivo { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); padding: 0 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mv-barra.al-aire .mv-vivo { color: var(--txt); font-weight: 600; }
@@ -89,7 +89,7 @@
 
   /* Aviso de conexión */
   .mv-offline { display: block; position: fixed; left: 10px; right: 10px; top: max(8px, env(safe-area-inset-top)); z-index: 60;
-    background: #3b1a1d; border: 1px solid #7f1d1d; color: #fca5a5; padding: 10px 14px; border-radius: 10px; text-align: center; font-weight: 600; }
+    background: var(--peligro-bg); border: 1px solid var(--peligro-borde); color: var(--peligro-txt); padding: 10px 14px; border-radius: 10px; text-align: center; font-weight: 600; }
   .mv-offline.hidden { display: none; }
 }
 
@@ -97,16 +97,16 @@
 .mv-tabs { display: flex; gap: 6px; margin: 12px 0 4px; }
 .mv-tabs button { flex: 1; }
 .mv-tabs button.active { background: var(--acc2); border-color: var(--acc2); color: #fff; }
-.mv-ayuda { font-size: 12.5px; color: var(--muted); background: #061a36; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0 4px; text-align: left; }
+.mv-ayuda { font-size: 12.5px; color: var(--muted); background: var(--campo); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0 4px; text-align: left; }
 .mv-ayuda a { color: var(--warn); font-weight: 600; }
 #dlgMovil[data-wifi="1"] { width: min(620px, 96vw); }
 .mv-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
 .mv-paso { font-weight: 700; color: var(--warn); margin-bottom: 6px; }
 .mv-qr { background: #fff; border-radius: 12px; padding: 8px; }
 .mv-qr svg { display: block; width: 100%; height: auto; }
-.mv-dato { font-size: 13px; color: #cfe0f5; margin-top: 6px; word-break: break-all; }
+.mv-dato { font-size: 13px; color: var(--txt2); margin-top: 6px; word-break: break-all; }
 .mv-dato b { color: var(--txt); font-size: 14px; letter-spacing: .03em; }
-#mvWifiApagado p, #mvWifiNo p { color: #cfe0f5; }
+#mvWifiApagado p, #mvWifiNo p { color: var(--txt2); }
 @media (max-width: 560px) { .mv-dos { grid-template-columns: 1fr; } }
 
 /* ---------- Nombre y logo del programa bajo los QR (en vez de la dirección IP) ---------- */
@@ -137,8 +137,16 @@
 .ed-en[open] summary { margin-bottom: 4px; }
 
 /* ---------- Traducción automática ---------- */
-.trad-card { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #061a36; }
+.trad-card { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--campo); }
 .trad-card h4 { margin: 0 0 4px; }
 .trad-barra { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 8px 0 4px; }
 .trad-barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--acc2), var(--warn)); transition: width .4s; }
-.en-tag.auto { background: #5b4a12; color: #ffe08a; }
+.en-tag.auto { background: var(--tono-borde); color: #ffe08a; }
+
+/* Celular: de la barra de botones de arriba solo queda el de apariencia, en la esquina junto al nombre */
+@media (max-width: 700px) {
+  .top { position: relative; }
+  .top .live-ctrl { display: flex; position: absolute; top: max(5px, env(safe-area-inset-top)); right: 10px; }
+  .top .live-ctrl > :not(#btnApariencia) { display: none; }
+  #btnApariencia { padding: 4px 8px; }
+}
