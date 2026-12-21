@@ -18,6 +18,8 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 DATOS = AQUI / "datos"
 CONTACTO = AQUI.parent / "PK-PENTECOSTAL" / "lib" / "contacto.json"
+# Copia para la página web: PK-PENTECOSTAL la consulta y así un buzón nuevo llega sin sacar otra versión
+CONTACTO_WEB = AQUI.parent / "web" / "descargas" / "contacto.json"
 RELEASES = "https://api.github.com/repos/Sebaslw/PK-PENTECOSTAL/releases"
 ESTADOS = ("Nueva", "En revisión", "Hecha", "Descartada")
 TIPOS = {"mejora": "Mejora", "error": "Algo que falla", "otro": "Otra cosa"}
@@ -107,15 +109,18 @@ class Base:
     def codigo_google(self):
         return (AQUI / "buzon-google.gs").read_text(encoding="utf-8").replace("__CLAVE__", self.clave())
 
-    def configurar(self, url, contacto=CONTACTO):
-        """Prueba el buzón y, si responde, lo guarda aquí y dentro de PK-PENTECOSTAL."""
+    def configurar(self, url, contacto=CONTACTO, web=CONTACTO_WEB):
+        """Prueba el buzón y, si responde, lo guarda aquí, dentro de PK-PENTECOSTAL y en la copia de la página."""
         url = url.strip()
         if not re.fullmatch(r"https://script\.google\.com/\S+/exec", url):
             raise ErrorBase("El enlace debe empezar por https://script.google.com/ y terminar en /exec")
         n = self._bajar_sugerencias(url)
         datos = json.loads(contacto.read_text(encoding="utf-8"))
         datos["buzon"] = url
-        contacto.write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        texto = json.dumps(datos, indent=2, ensure_ascii=False) + "\n"
+        contacto.write_text(texto, encoding="utf-8")
+        if web.parent.is_dir():
+            web.write_text(texto, encoding="utf-8")
         self.ajuste("buzon", url)
         return n
 

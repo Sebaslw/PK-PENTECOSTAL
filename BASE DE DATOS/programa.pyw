@@ -360,7 +360,7 @@ class Programa(tk.Tk):
         def fin(_, error):
             self.pintar()
             self.lbl_buzon.configure(text=error or "Listo: el buzón respondió y quedó guardado en PK-PENTECOSTAL. "
-                                     "Las iglesias lo tendrán cuando publique la próxima actualización.")
+                                     "Publique la página web para que las iglesias lo reciban.")
         if self._tarea(lambda: self.base.configurar(url), fin):
             self.lbl_buzon.configure(text="Probando el buzón…")
 

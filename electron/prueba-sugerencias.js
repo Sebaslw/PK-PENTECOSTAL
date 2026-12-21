@@ -14,8 +14,9 @@ const DATOS = fs.mkdtempSync(path.join(os.tmpdir(), 'pk sugerencias ñ '));
 let fallos = 0, total = 0;
 const ok = (c, t) => { total++; console.log((c ? '  ✔ ' : '  ✘ ') + t); if (!c) fallos++; };
 
-async function arrancar(buzon) {
-  const env = { ...process.env, PK_DATA_ROOT: DATOS, PORT: String(19100 + Math.floor(Math.random() * 800)), PORT_WEB: '0', PK_BUZON: buzon };
+async function arrancar(buzon, web) {
+  const env = { ...process.env, PK_DATA_ROOT: DATOS, PORT: String(19100 + Math.floor(Math.random() * 800)), PORT_WEB: '0' };
+  if (web) { env.PK_CONTACTO_WEB = web; delete env.PK_BUZON; } else env.PK_BUZON = buzon;
   const ch = spawn(process.execPath, [path.join(RAIZ, 'PK-PENTECOSTAL', 'server.js')], { env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
   let salida = ''; ch.stdout.on('data', (d) => (salida += d)); ch.stderr.on('data', (d) => (salida += d));
   const m = await new Promise((res) => { ch.once('message', res); setTimeout(() => res(null), 30000).unref(); });
@@ -33,7 +34,7 @@ const pendientes = () => { try { return JSON.parse(fs.readFileSync(path.join(DAT
   // ---------------------------------------------------------------- Código de Google con hoja simulada
   console.log('\n📬 Código del buzón (Apps Script)');
   const filas = [], props = {};
-  let hojaLista = false;
+  let hojaLista = false, creadas = 0;
   const hoja = {
     getLastRow: () => filas.length, setFrozenRows() {},
     appendRow: (f) => filas.push(f.map((v) => String(v).replace(/^'/, ''))),
@@ -44,7 +45,7 @@ const pendientes = () => { try { return JSON.parse(fs.readFileSync(path.join(DAT
   };
   const libro = { getSheetByName: () => (hojaLista ? hoja : null), insertSheet: () => { hojaLista = true; return hoja; } };
   const google = vm.createContext({
-    SpreadsheetApp: { getActiveSpreadsheet: () => libro },
+    SpreadsheetApp: { getActiveSpreadsheet: () => null, create: () => { creadas++; return { getId: () => 'H1', ...libro }; }, openById: (i) => (i === 'H1' ? libro : null) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
     ContentService: { createTextOutput: (t) => ({ t, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
@@ -61,12 +62,14 @@ const pendientes = () => { try { return JSON.parse(fs.readFileSync(path.join(DAT
   props.cuenta = JSON.stringify({ dia: new Date().toISOString().slice(0, 10), n: 300 });
   ok(/lleno/.test(G({ accion: 'sugerencia', id: id.replace(/1/g, '2'), texto: 'una más por hoy' }).error), 'Tope diario contra abusos');
   delete props.cuenta;
+  ok(creadas === 1 && props.hoja === 'H1', 'Proyecto suelto: crea su hoja una sola vez y la vuelve a usar');
 
   // ---------------------------------------------------------------- Servidor de PK con ese mismo buzón
   let modo = 'bien';
   const buzon = http.createServer((req, res) => {
     let d = ''; req.on('data', (c) => (d += c));
     req.on('end', () => {
+      if (req.url === '/contacto.json') { buzon.consultas = (buzon.consultas || 0) + 1; res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify(buzon.web)); }
       if (req.url === '/respuesta') { res.setHeader('Content-Type', 'application/json'); return res.end(buzon.ultima); }
       if (modo === 'pagina') return res.end('<html>Error de Google</html>');
       buzon.ultima = JSON.stringify(G(d));
@@ -102,13 +105,27 @@ const pendientes = () => { try { return JSON.parse(fs.readFileSync(path.join(DAT
   ok(filas.length === antes + 2 && filas[antes][4] === 'Escrita sin internet' && pendientes().length === 0, 'Al volver la conexión se envían todas, en orden');
   await parar(s);
 
+  console.log('\n🌐 Buzón publicado en la página web');
+  const WEB = URL_BUZON.replace('/exec', '/contacto.json');
+  buzon.web = { whatsapp: '573000000000', buzon: URL_BUZON };
+  s = await arrancar(null, WEB);
+  const antesWeb = filas.length;
+  r = await s.pedir('/api/sugerencia', { texto: 'Por el buzón de la página' });
+  ok(r.body.enviada === true && filas.length === antesWeb + 1 && buzon.consultas === 1, 'Usa el buzón que dice la página (no el que trae el programa)');
+  ok((await s.pedir('/api/contacto')).body.whatsapp === '573000000000', 'También el WhatsApp de la página');
+  await parar(s);
+  buzon.web = { buzon: 'https://malo.example/exec' };
+  s = await arrancar(null, 'http://127.0.0.1:9/nada.json');
+  ok((await s.pedir('/api/contacto')).body.whatsapp === '573000000000', 'Sin internet usa la última copia guardada de la página');
+  await parar(s);
+
   console.log('\n📪 Buzón sin configurar');
-  if (!require('../PK-PENTECOSTAL/lib/contacto.json').buzon) {
+  {
     s = await arrancar('');
     ok((await s.pedir('/api/contacto')).body.buzon === false, 'Avisa al panel que use WhatsApp');
     ok((await s.pedir('/api/sugerencia', { texto: 'Hola a todos' })).code === 503 && pendientes().length === 0, 'No promete un envío que no puede hacer');
     await parar(s);
-  } else console.log('  (ya está configurado: se omite)');
+  }
 
   buzon.close(); fs.rmSync(DATOS, { recursive: true, force: true });
   console.log(`\n${total - fallos} de ${total} pruebas OK`);

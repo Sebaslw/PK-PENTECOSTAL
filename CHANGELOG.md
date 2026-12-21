@@ -11,6 +11,13 @@ porque la actualización automática lo necesita; solo se ve en el globito del b
 
 (Nada por ahora.)
 
+## Actualización · 21 de diciembre de 2026 (2) · Buzón de sugerencias activo
+
+_Compilación interna 2.6.1._
+
+- 💡 **Las sugerencias ya llegan**: el buzón quedó conectado. Las que se escribieron con la actualización anterior y quedaron guardadas en el computador se envían solas.
+- 🌐 La dirección del buzón y el WhatsApp se leen de la página de PK-PENTECOSTAL: si cambian, no hace falta otra actualización. Sin internet se usa la última que se conoció.
+
 ## Actualización · 21 de diciembre de 2026 · Sugerencias y WhatsApp
 
 _Compilación interna 2.6.0._

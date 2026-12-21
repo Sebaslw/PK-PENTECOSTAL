@@ -1,6 +1,7 @@
 /**
  * PK-PENTECOSTAL · Buzón de sugerencias (Google Apps Script)
- * @OnlyCurrentDoc
+ * Sirve pegado en una hoja (Extensiones → Apps Script) o como proyecto suelto: en ese caso crea su propia
+ * hoja «Sugerencias PK-PENTECOSTAL» en su Google Drive la primera vez.
  * Cualquiera puede DEJAR una sugerencia; solo quien tiene la CLAVE puede LEERLAS.
  * No copie este archivo a mano: use el botón «Copiar código» del programa, que ya pone la clave.
  */
@@ -56,7 +57,13 @@ function leer(d) {
 }
 
 function hoja() {
-  var libro = SpreadsheetApp.getActiveSpreadsheet(), h = libro.getSheetByName('Sugerencias');
+  var libro = SpreadsheetApp.getActiveSpreadsheet();
+  if (!libro) {
+    var prop = PropertiesService.getScriptProperties(), id = prop.getProperty('hoja');
+    if (id) libro = SpreadsheetApp.openById(id);
+    else { libro = SpreadsheetApp.create('Sugerencias PK-PENTECOSTAL'); prop.setProperty('hoja', libro.getId()); }
+  }
+  var h = libro.getSheetByName('Sugerencias');
   if (!h) { h = libro.insertSheet('Sugerencias'); h.appendRow(COLUMNAS); h.setFrozenRows(1); }
   return h;
 }

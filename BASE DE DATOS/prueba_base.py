@@ -60,15 +60,16 @@ class Pruebas(unittest.TestCase):
         c.write_text('{"whatsapp": "573175358547", "buzon": ""}', encoding="utf-8")
         for mala in ("http://script.google.com/x/exec", "https://malo.com/exec", "https://script.google.com/x/dev"):
             with self.assertRaises(ErrorBase):
-                self.b.configurar(mala, c)
+                self.b.configurar(mala, c, self.dir / "web.json")
         with mock.patch.object(base, "pedir_json", return_value={"ok": False, "error": "Clave incorrecta"}):
             with self.assertRaisesRegex(ErrorBase, "Clave incorrecta"):
-                self.b.configurar(URL, c)
+                self.b.configurar(URL, c, self.dir / "web.json")
         self.assertEqual(json.loads(c.read_text(encoding="utf-8"))["buzon"], "")
         with mock.patch.object(base, "pedir_json", return_value={"ok": True, "sugerencias": [sug("a")]}) as p:
-            self.assertEqual(self.b.configurar(f" {URL} ", c), 1)
+            self.assertEqual(self.b.configurar(f" {URL} ", c, self.dir / "web.json"), 1)
             self.assertEqual(p.call_args.args[1]["clave"], self.b.clave())
         self.assertEqual(json.loads(c.read_text(encoding="utf-8")), {"whatsapp": "573175358547", "buzon": URL})
+        self.assertEqual(json.loads((self.dir / "web.json").read_text(encoding="utf-8")), {"whatsapp": "573175358547", "buzon": URL})
 
     def test_codigo_lleva_la_clave_y_es_estable(self):
         self.assertIn(f"var CLAVE = '{self.b.clave()}'", self.b.codigo_google())

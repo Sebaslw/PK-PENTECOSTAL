@@ -1,7 +1,8 @@
 // PK-PENTECOSTAL · Sugerencias de mejora y WhatsApp directo con el autor
 // La sugerencia se guarda primero en este equipo (BSPK/sugerencias.json) y luego se envía al buzón de
 // Google del autor. Si no hay internet queda pendiente y se reintenta sola: nunca se pierde.
-// El número y el buzón están en lib/contacto.json (el buzón lo escribe «BASE DE DATOS» al configurarse).
+// El número y el buzón vienen en lib/contacto.json, pero manda la copia de la página web
+// (descargas/contacto.json): si el autor cambia el buzón, basta con publicar la página, sin otra versión.
 // Solo se envía lo que la persona escribió, la versión del programa y el sistema (Windows, Mac o Linux).
 'use strict';
 const fs = require('fs');
@@ -11,22 +12,48 @@ const crypto = require('crypto');
 const TIPOS = ['mejora', 'error', 'otro'];
 const MAX_COLA = 50;
 const CADA_MS = 10 * 60 * 1000;
+const WEB_CADA_MS = 6 * 60 * 60 * 1000;
+const CONTACTO_WEB = process.env.PK_CONTACTO_WEB ?? (process.env.PK_BUZON ? '' : 'https://sebaslw.github.io/pk-pentecostal.io/descargas/contacto.json');
+// En las pruebas el buzón falso es local; en la vida real solo se acepta un buzón de Google
+const buzonValido = (u) => /^https:\/\/script\.google\.com\/\S+\/exec$/.test(u || '') || (!!process.env.PK_CONTACTO_WEB && /^http:\/\/127\.0\.0\.1:\d+\//.test(u || ''));
 const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
 
 function leerContacto() {
   let c = {};
   try { c = JSON.parse(fs.readFileSync(path.join(__dirname, 'contacto.json'), 'utf8')); } catch (_) { /* sin datos */ }
-  const buzon = process.env.PK_BUZON || (/^https:\/\/script\.google\.com\//.test(c.buzon || '') ? c.buzon : '');
+  const buzon = process.env.PK_BUZON ?? (buzonValido(c.buzon) ? c.buzon : '');
   return { whatsapp: String(c.whatsapp || '').replace(/\D/g, ''), buzon };
 }
 
 module.exports = function crearSugerencias({ readBody, sendJSON, BSPK, version }) {
   const CONTACTO = leerContacto();
   const ARCHIVO = path.join(BSPK, 'sugerencias.json');
+  const ARCHIVO_WEB = path.join(BSPK, 'contacto-web.json'); // última copia de la página (para abrir sin internet)
   const SISTEMA = { win32: 'Windows', darwin: 'Mac', linux: 'Linux' }[process.platform] || process.platform;
 
   let cola = [];
   try { const l = JSON.parse(fs.readFileSync(ARCHIVO, 'utf8')); if (Array.isArray(l)) cola = l.filter((s) => s && s.id && s.texto); } catch (_) { /* no hay pendientes */ }
+
+  // Lo que publicó la página manda sobre lo que trae el programa
+  function aplicarWeb(c) {
+    if (!c || typeof c !== 'object') return false;
+    if (buzonValido(c.buzon)) CONTACTO.buzon = c.buzon;
+    const n = String(c.whatsapp || '').replace(/\D/g, '');
+    if (n.length >= 10 && n.length <= 15) CONTACTO.whatsapp = n;
+    return true;
+  }
+  let revisadoWeb = 0;
+  if (CONTACTO_WEB) try { aplicarWeb(JSON.parse(fs.readFileSync(ARCHIVO_WEB, 'utf8'))); } catch (_) { /* primera vez */ }
+  async function revisarWeb(forzar) {
+    if (!CONTACTO_WEB || (!forzar && Date.now() - revisadoWeb < WEB_CADA_MS)) return;
+    revisadoWeb = Date.now();
+    try {
+      const r = await fetch(CONTACTO_WEB, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+      if (!r.ok) return;
+      const c = await r.json();
+      if (aplicarWeb(c)) { fs.mkdirSync(BSPK, { recursive: true }); fs.writeFileSync(ARCHIVO_WEB, JSON.stringify(c)); }
+    } catch (_) { /* sin internet: sigue con lo que tenía */ }
+  }
 
   function guardar() {
     fs.mkdirSync(BSPK, { recursive: true });
@@ -48,16 +75,19 @@ module.exports = function crearSugerencias({ readBody, sendJSON, BSPK, version }
   let cadena = Promise.resolve();
   function enviarPendientes() {
     cadena = cadena.then(async () => {
+      if (!cola.length) return;
+      await revisarWeb();
       if (!CONTACTO.buzon) return;
       for (const s of [...cola]) {
-        try { await mandar(s); } catch (_) { return; } // sin conexión: se reintenta después
+        // sin conexión o buzón cambiado: se pregunta a la página y se reintenta después
+        try { await mandar(s); } catch (_) { revisadoWeb = Math.min(revisadoWeb, Date.now() - WEB_CADA_MS + CADA_MS); return; }
         cola = cola.filter((x) => x.id !== s.id);
         guardar();
       }
     }).catch((e) => console.log('  Sugerencias: ' + e.message));
     return cadena;
   }
-  setTimeout(enviarPendientes, 20000).unref();
+  setTimeout(() => revisarWeb(true).then(enviarPendientes), 20000).unref();
   setInterval(() => { if (cola.length) enviarPendientes(); }, CADA_MS).unref();
 
   async function rutas(req, res, p) {
