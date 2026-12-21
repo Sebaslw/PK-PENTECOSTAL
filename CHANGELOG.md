@@ -11,6 +11,15 @@ porque la actualización automática lo necesita; solo se ve en el globito del b
 
 (Nada por ahora.)
 
+## Actualización · 21 de diciembre de 2026 · Sugerencias y WhatsApp
+
+_Compilación interna 2.6.0._
+
+- 💡 **Sugerencias y WhatsApp**: botón nuevo en la barra de arriba (también en el celular del operador).
+  - **Enviar una sugerencia**: formulario corto que llega directo al autor. Sin internet queda guardada y se envía sola después.
+  - **Escribir por WhatsApp**: abre el chat directo con Sebastián.
+  - Solo se envía lo que la persona escribe, la versión del programa y el sistema (Windows, Mac o Linux).
+
 ## Actualización · 12 de diciembre de 2026 · Modo oscuro y modo claro
 
 _Compilación interna 2.5.0._

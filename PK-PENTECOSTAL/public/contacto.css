@@ -1,0 +1,18 @@
+/* PK-PENTECOSTAL · Sugerencias y WhatsApp (contacto.js). El menú reutiliza .menu-apariencia de control.css */
+.menu-apariencia a { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid transparent; border-radius: 8px; color: var(--txt); text-decoration: none; }
+.menu-apariencia a.hidden { display: none; }
+.menu-apariencia a:hover, .menu-apariencia a:focus-visible { background: var(--panel2); border-color: var(--line); outline: none; }
+#dlgSugerencia { width: min(560px, 94vw); max-height: 94vh; overflow-y: auto; }
+.sg-form { display: flex; flex-direction: column; gap: 12px; }
+.sg-form h3, .sg-form p { margin: 0; }
+.sg-form label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+.sg-form textarea { resize: vertical; font: inherit; }
+.sg-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sg-estado { min-height: 20px; font-weight: 600; }
+.sg-estado.mal { color: var(--danger, #e5484d); }
+.sg-estado.bien { color: var(--ok, #2fa866); }
+.sg-botones { flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .sg-dos { grid-template-columns: 1fr; }
+  #btnContacto { padding: 4px 8px; }
+}

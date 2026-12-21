@@ -453,6 +453,7 @@ function menu() {
     { label: 'Ayuda', submenu: [
       { label: 'Manual de PK-PENTECOSTAL', click: abrirManual },
       { label: 'Página web', click: () => shell.openExternal('https://sebaslw.github.io/pk-pentecostal.io/') },
+      { label: 'Enviar una sugerencia…', click: () => { if (ventana) ventana.webContents.executeJavaScript('window.PKContacto && PKContacto.sugerir(); 1').catch(() => {}); } },
       { label: 'Buscar actualizaciones…', click: () => buscarActualizacion(true) },
       { type: 'separator' },
       { label: 'Acerca de PK-PENTECOSTAL', click: () => acercaDe() },

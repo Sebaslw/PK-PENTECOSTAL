@@ -143,10 +143,10 @@
 .trad-barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--acc2), var(--warn)); transition: width .4s; }
 .en-tag.auto { background: var(--tono-borde); color: #ffe08a; }
 
-/* Celular: de la barra de botones de arriba solo queda el de apariencia, en la esquina junto al nombre */
+/* Celular: de la barra de botones de arriba solo quedan sugerencias y apariencia, en la esquina junto al nombre */
 @media (max-width: 700px) {
   .top { position: relative; }
   .top .live-ctrl { display: flex; position: absolute; top: max(5px, env(safe-area-inset-top)); right: 10px; }
-  .top .live-ctrl > :not(#btnApariencia) { display: none; }
+  .top .live-ctrl > :not(#btnApariencia):not(#btnContacto) { display: none; }
   #btnApariencia { padding: 4px 8px; }
 }

@@ -24,6 +24,10 @@ fondos/Subidos/
 fondos/VIDEOS ANIMADOS/Particles Blue Bokeh Dust Abstract light motion titles cinematic background.mp4
 *.log
 
+# ---- Base de datos de Sebastián (descargas y sugerencias): el programa se sube, los datos y la clave NO ----
+BASE DE DATOS/datos/
+__pycache__/
+
 # ---- Sistema ----
 Thumbs.db
 desktop.ini

@@ -51,7 +51,7 @@ $dest = Join-Path $destDir $nombreZip
 if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Force }
 $lista = git -C $raiz -c core.quotepath=false ls-files -co --exclude-standard -z
 $archivos = ($lista -join '') -split "`0" | Where-Object {
-  $_ -and $_ -notmatch '^(web/|BSPK/|dist/|node_modules/|\.git/)' -and $_ -notmatch '(^|/)\.claude/'
+  $_ -and $_ -notmatch '^(web/|BASE DE DATOS/|BSPK/|dist/|node_modules/|\.git/)' -and $_ -notmatch '(^|/)\.claude/'
 }
 # Los instaladores de Node.js están en .gitignore: se agregan aparte
 $archivos = @($archivos) + @($nodeArch + 'SHASUMS256.txt' | ForEach-Object { "NODEJS/$_" })

@@ -153,7 +153,7 @@ const urlProyector = () => (webActiva ? `http://proyector.${DOMINIO}${sufijoWeb(
 let almacenPendiente = null;
 const APP_NOMBRE = 'PK-PENTECOSTAL';
 // Desde el código fuente (.zip) se lee del package.json del proyecto, para que no se quede en una versión vieja
-const APP_VERSION = process.env.PK_VERSION || (() => { try { return require(path.join(__dirname, '..', 'package.json')).version; } catch (_) { return '2.5.0'; } })();
+const APP_VERSION = process.env.PK_VERSION || (() => { try { return require(path.join(__dirname, '..', 'package.json')).version; } catch (_) { return '2.6.0'; } })();
 const ABRIR = process.argv.includes('--abrir');
 
 if (parseInt(process.versions.node, 10) < 16) {
@@ -1379,6 +1379,8 @@ const ESCENA = require('./lib/escena')({ state, config, saveConfig, broadcast, r
 const JUEGO = require('./lib/juego')({ state, config, saveConfig, broadcast, readBody, sendJSON, BSPK, APP_DIR });
 // Culto organizado: orden del culto, favoritos, alerta encima de lo proyectado y vista de escenario
 const CULTO = require('./lib/culto')({ state, config, saveConfig, broadcast, readBody, sendJSON });
+// Sugerencias de mejora (buzón del autor) y WhatsApp directo
+const SUGERENCIAS = require('./lib/sugerencias')({ readBody, sendJSON, BSPK, version: APP_VERSION });
 const IGLESIA = require('./lib/iglesia')({ state, config, saveConfig, broadcast, readBody, sendJSON, BSPK, listBibles, loadBible, listSongbooks, loadSongbookCached });
 
 // ---------------------------------------------------------------- Rutas
@@ -1738,6 +1740,7 @@ async function handle(req, res) {
   { const r = await CULTO.rutas(req, res, p, url, equipo); if (r !== false) return; }
   { const r = await ESCENA.rutas(req, res, p, url, equipo); if (r !== false) return; }
   { const r = await JUEGO.rutas(req, res, p, url, equipo); if (r !== false) return; }
+  { const r = await SUGERENCIAS.rutas(req, res, p); if (r !== false) return; }
   if (/^\/api\/(laterales|cuenta|bspk\/|actualizacion)/.test(p)) { const r = await rutasIdeas(req, res, p, url, equipo); if (r !== false) return; }
   if (p.startsWith('/api/overlays')) { const r = await rutasOverlays(req, res, p, url); if (r !== false) return; }
   if (p.startsWith('/api/stinger')) { const r = await rutasStinger(req, res, p, url, equipo); if (r !== false) return; }
