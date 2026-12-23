@@ -1038,6 +1038,7 @@
   $$('.screen').forEach((s) => ro.observe(s));
 
   // ================================================================ Conexión en tiempo real
+  let idiomaPedido = 0;
   function onEstado(st) {
     const cambioEstilo = !estado || JSON.stringify(estado.estilo) !== JSON.stringify(st.estilo);
     const ea = (estado && estado.estilo) || {}, eb = st.estilo || {};
@@ -1046,7 +1047,8 @@
     estado = st;
     // «Líneas por diapositiva» o «Letras por renglón» cambió: la canción abierta se vuelve a repartir
     if (cambioLineas && ctx && ctx.tipo === 'cancion' && CAN.actual) abrirCancion(CAN.actual);
-    if (st.idioma && window.I18N && st.idioma !== window.I18N.idioma) window.I18N.set(st.idioma);
+    // Mientras se guarda el idioma recién elegido, un estado viejo del servidor no debe devolverlo al anterior
+    if (st.idioma && !idiomaPedido && window.I18N && st.idioma !== window.I18N.idioma) window.I18N.set(st.idioma);
     $('#btnNegro').classList.toggle('on', !!st.negro);
     $('#btnOcultar').classList.toggle('on', !!st.ocultarTexto);
     $('#nowRef').textContent = st.vivo ? (st.vivo.ref || st.vivo.titulo || '(texto)') : '—';
@@ -1118,8 +1120,9 @@
   }
   $('#idiomas')?.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-idioma]'); if (!b || !window.I18N) return;
+    idiomaPedido++;
     window.I18N.set(b.dataset.idioma);
-    api('/api/idioma', { method: 'POST', body: { idioma: b.dataset.idioma } }).then(() => toast('Idioma cambiado')).catch((er) => toast('Error: ' + er.message));
+    api('/api/idioma', { method: 'POST', body: { idioma: b.dataset.idioma } }).then(() => toast('Idioma cambiado')).catch((er) => toast('Error: ' + er.message)).finally(() => { idiomaPedido--; });
   });
   // ---------- Traducción automática de todas las canciones
   let tradTimer = null, tradEstabaActivo = false;
@@ -1157,7 +1160,7 @@
   pintarTraduccion();
 
   window.I18N?.alCambiar(() => {
-    marcarIdioma(); bibliaSegunIdioma().catch(() => {}); if (estado) onEstado(estado);
+    marcarIdioma(); bibliaSegunIdioma().catch(() => {}); if (estado) { estado.idioma = window.I18N.idioma; onEstado(estado); } // sin esto, el estado viejo devolvía el idioma anterior
     filtrarCanciones();
     if (ctx?.tipo === 'cancion' && CAN.actual) abrirCancion(CAN.actual);
     window.PP?.alIdioma?.();

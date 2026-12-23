@@ -1,7 +1,7 @@
 {
   "name": "pk-pentecostal",
   "productName": "PK-PENTECOSTAL",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "description": "Biblia y canciones en vivo para proyector, OBS y celulares",
   "author": "Sebastian Lopez · IPUC Natania 6° Etapa",
   "homepage": "https://sebaslw.github.io/pk-pentecostal.io/",
@@ -45,7 +45,7 @@
     "asarUnpack": [
       "PK-PENTECOSTAL/zona-wifi.ps1"
     ],
-    "compression": "normal",
+    "compression": "maximum",
     "directories": {
       "output": "dist",
       "buildResources": "electron/build"
@@ -96,7 +96,13 @@
           ]
         }
       ],
-      "requestedExecutionLevel": "asInvoker"
+      "requestedExecutionLevel": "asInvoker",
+      "electronLanguages": [
+        "es",
+        "es-419",
+        "en-US",
+        "en-GB"
+      ]
     },
     "mac": {
       "icon": "PK-PENTECOSTAL/public/icono-512.png",
@@ -124,7 +130,13 @@
         "AppImage",
         "deb"
       ],
-      "artifactName": "PK-PENTECOSTAL-linux-${arch}.${ext}"
+      "artifactName": "PK-PENTECOSTAL-linux-${arch}.${ext}",
+      "electronLanguages": [
+        "es",
+        "es-419",
+        "en-US",
+        "en-GB"
+      ]
     },
     "nsis": {
       "oneClick": false,

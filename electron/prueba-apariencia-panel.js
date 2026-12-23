@@ -100,7 +100,9 @@ app.whenReady().then(async () => {
     // Inglés
     await js(`window.I18N && I18N.poner ? I18N.poner('en') : (localStorage.setItem('pp.idioma', JSON.stringify('en')), 0); 1`);
     await clic('#tabs [data-tab="idiomas"]'); await sleep(200);
-    const enBtn = await js(`(() => { const b = [...document.querySelectorAll('[data-idioma], [data-lang]')].find(x => /en/i.test(x.dataset.idioma || x.dataset.lang || '')); if (b) b.click(); return !!b; })()`);
+    const enBtn = await js(`(() => { const b = [...document.querySelectorAll('[data-idioma], [data-lang]')].find(x => /en/i.test(x.dataset.idioma || x.dataset.lang || '')); if (b) { b.click(); window.__idiomaTrasClic = window.I18N.idioma; } return !!b; })()`);
+    const enSeguida = await js(`window.__idiomaTrasClic`);
+    ok(/^en/.test(enSeguida), 'El inglés queda puesto al instante, sin volver al español (' + enSeguida + ')');
     await sleep(500);
     if (enBtn) {
       await clic('#btnApariencia'); await sleep(300);

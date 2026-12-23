@@ -11,6 +11,13 @@ porque la actualización automática lo necesita; solo se ve en el globito del b
 
 (Nada por ahora.)
 
+## Actualización · 22 de diciembre de 2026 · Descarga más liviana
+
+_Compilación interna 2.6.2._
+
+- ⚡ **La descarga pesa menos**: los videos de fondo más pesados (UNÁNIMES) se guardaron en Full HD con una compresión mejor y el instalador se comprime más. Se ven igual en el proyector y exigen menos al computador.
+- 🛠 **Cambio de idioma**: al elegir English el panel podía volver un momento al español hasta que respondiera el servidor. Ahora cambia al instante.
+
 ## Actualización · 21 de diciembre de 2026 (2) · Buzón de sugerencias activo
 
 _Compilación interna 2.6.1._
